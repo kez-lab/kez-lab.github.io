@@ -2,8 +2,11 @@
   Get post description or generate it from the post content.
 {%- endcomment -%}
 
+{%- assign presentation = site.data.post_display[post.title] -%}
 {%- capture description -%}
-  {%- if post.description -%}
+  {%- if post.list_description or presentation.description -%}
+    {{- post.list_description | default: presentation.description -}}
+  {%- elsif post.description -%}
     {{- post.description -}}
   {%- else -%}
     {% comment %}

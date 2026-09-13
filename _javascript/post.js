@@ -1,3 +1,4 @@
+import { initReading } from './modules/components/reading';
 import { basic, initTopbar, initSidebar } from './modules/layouts';
 
 import {
@@ -15,6 +16,7 @@ imgPopup();
 initSidebar();
 initLocaleDatetime();
 initClipboard();
+initReading();
 initTopbar();
 loadMermaid();
 basic();

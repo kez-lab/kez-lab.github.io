@@ -2,12 +2,12 @@
  * Clipboard functions
  *
  * Dependencies:
- *    clipboard.js (https://github.com/zenorocha/clipboard.js)
+ *    Native Clipboard API on HTTPS or localhost
  */
 
 import Tooltip from 'bootstrap/js/src/tooltip';
 
-const clipboardSelector = '.code-header>button';
+const clipboardSelector = '.code-header>button[data-title-succeed]';
 
 const ICON_DEFAULT = 'far fa-clipboard';
 const ICON_SUCCESS = 'fas fa-check';
@@ -64,39 +64,28 @@ function setCodeClipboard() {
     return;
   }
 
-  // Initial the clipboard.js object
-  const clipboard = new ClipboardJS(clipboardSelector, {
-    target: (trigger) => {
-      const codeBlock = trigger.parentNode.nextElementSibling;
-      return codeBlock.querySelector('code .rouge-code');
-    }
-  });
-
-  [...clipboardList].map(
-    (elem) =>
-      new Tooltip(elem, {
-        placement: 'left'
-      })
-  );
-
-  clipboard.on('success', (e) => {
-    const trigger = e.trigger;
-
-    e.clearSelection();
-
-    if (isLocked(trigger)) {
-      return;
-    }
-
-    setSuccessIcon(trigger);
-    showTooltip(trigger);
-    lock(trigger);
-
-    setTimeout(() => {
-      hideTooltip(trigger);
-      resumeIcon(trigger);
-      unlock(trigger);
-    }, TIMEOUT);
+  clipboardList.forEach((button) => {
+    new Tooltip(button, { placement: 'left' });
+    button.addEventListener('click', async () => {
+      if (isLocked(button)) return;
+      const block = button.parentElement.nextElementSibling;
+      const code = block.querySelector('.rouge-code') || block.querySelector('code');
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        setSuccessIcon(button);
+        showTooltip(button);
+        lock(button);
+        setTimeout(() => {
+          hideTooltip(button);
+          resumeIcon(button);
+          unlock(button);
+        }, TIMEOUT);
+      } catch {
+        button.setAttribute(ATTR_TITLE_ORIGIN, '복사하지 못했습니다. 코드를 선택해 복사해주세요.');
+        Tooltip.getInstance(button).show();
+      }
+    });
   });
 }
 
@@ -108,7 +97,7 @@ function setLinkClipboard() {
   }
 
   btnCopyLink.addEventListener('click', (e) => {
-    const target = e.target;
+    const target = e.currentTarget;
 
     if (isLocked(target)) {
       return;

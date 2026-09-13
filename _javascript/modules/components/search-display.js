@@ -63,7 +63,7 @@ class ResultSwitch {
       content.forEach((el) => {
         el.classList.remove(UNLOADED);
       });
-      input.textContent = '';
+      input.value = '';
       this.resultVisible = false;
     }
   }
@@ -83,6 +83,16 @@ export function displaySearch() {
   btnCancel.addEventListener('click', () => {
     MobileSearchBar.off();
     ResultSwitch.off();
+    btnSearchTrigger.focus();
+  });
+
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      const mobile = isMobileView();
+      MobileSearchBar.off();
+      ResultSwitch.off();
+      if (mobile) btnSearchTrigger.focus();
+    }
   });
 
   input.addEventListener('focus', () => {

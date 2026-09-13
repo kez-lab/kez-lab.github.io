@@ -19,6 +19,7 @@ layout: compress
   {% include head.html %}
 
   <body class="layout-{{ page.layout | default: 'default' }}">
+    <a class="skip-link" href="#main-content">본문 바로가기</a>
     {% include sidebar.html lang=lang %}
 
     <div id="main-wrapper" class="d-flex justify-content-center">
@@ -26,7 +27,7 @@ layout: compress
         {% include topbar.html lang=lang %}
 
         <div class="row flex-grow-1">
-          <main aria-label="Main Content" class="col-12 col-lg-11 col-xl-9 px-md-4">
+          <main id="main-content" tabindex="-1" aria-label="본문" class="col-12 col-lg-11 col-xl-9 px-md-4">
             {% if layout.refactor or layout.layout == 'default' %}
               {% include refactor-content.html content=content lang=lang %}
             {% else %}
@@ -38,6 +39,7 @@ layout: compress
           <aside aria-label="Panel" id="panel-wrapper" class="col-xl-3 ps-2 text-muted">
             {% unless page.layout == 'post' and enable_toc %}
               <div class="access">
+                {% include_cached project-links.html %}
                 {% include_cached update-list.html lang=lang %}
                 {% include_cached trending-tags.html lang=lang %}
               </div>
@@ -66,7 +68,7 @@ layout: compress
       </div>
 
       <aside aria-label="Scroll to Top">
-        <button id="back-to-top" type="button" class="btn btn-lg btn-box-shadow">
+        <button id="back-to-top" aria-label="맨 위로" type="button" class="btn btn-lg btn-box-shadow">
           <i class="fas fa-angle-up"></i>
         </button>
       </aside>

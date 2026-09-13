@@ -5,6 +5,9 @@ description: "Boolean과 coroutine에 흩어진 화면 흐름을 State, Event, C
 date: 2026-08-20T02:35:00+09:00
 categories:
   - Android
+related_posts:
+  - /posts/viewmodel-single-event/
+  - /posts/remote-compose-server-driven-ui-poc/
 tags:
   - Android
   - Kotlin
@@ -400,12 +403,12 @@ Draft 머신은 아래와 같이 보입니다.
 ```mermaid
 stateDiagram-v2
     [*] --> Editing
-    state Editing
-    state Saving
+    state "Editing" as Editing
+    state "Saving" as Saving
     note right of Saving
         entry / SaveDraft
     end note
-    state Saved
+    state "Saved" as Saved
     Editing --> Saving: SaveClicked [valid title]
     Editing --> Editing: SaveClicked [missing title]
     Saving --> Saved: DraftSaveCompleted

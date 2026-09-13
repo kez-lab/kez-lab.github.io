@@ -1,0 +1,2 @@
+{%- assign presentation = site.data.post_display[include.post.title] -%}
+{{- include.post.topic_label | default: presentation.topic | default: include.post.categories.first | escape -}}

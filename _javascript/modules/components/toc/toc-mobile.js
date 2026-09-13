@@ -43,7 +43,18 @@ export class TocMobile {
   static listenAnchors() {
     const $anchors = document.getElementsByClassName('toc-link');
     [...$anchors].forEach((anchor) => {
-      anchor.onclick = () => this.hidePopup();
+      anchor.onclick = () => {
+        this.hidePopup();
+        const heading = document.getElementById(decodeURIComponent(anchor.hash.slice(1)));
+        if (heading) {
+          heading.tabIndex = -1;
+          if ($popup.open) {
+            $popup.addEventListener('close', () => heading.focus({ preventScroll: true }), { once: true });
+          } else {
+            heading.focus({ preventScroll: true });
+          }
+        }
+      };
     });
   }
 
@@ -63,22 +74,22 @@ export class TocMobile {
     this.lockScroll(true);
     $popup.showModal();
     const activeItem = $popup.querySelector('li.is-active-li');
-    activeItem.scrollIntoView({ block: 'center' });
+    activeItem?.scrollIntoView({ block: 'center' });
   }
 
   static hidePopup() {
-    $popup.toggleAttribute(CLOSING);
-
-    $popup.addEventListener(
-      'animationend',
-      () => {
-        $popup.toggleAttribute(CLOSING);
-        $popup.close();
-      },
-      { once: true }
-    );
-
-    this.lockScroll(false);
+    if (!$popup.open || $popup.hasAttribute(CLOSING)) return;
+    const finish = () => {
+      $popup.removeAttribute(CLOSING);
+      $popup.close();
+      this.lockScroll(false);
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finish();
+      return;
+    }
+    $popup.setAttribute(CLOSING, '');
+    $popup.addEventListener('animationend', finish, { once: true });
   }
 
   static lockScroll(enable) {

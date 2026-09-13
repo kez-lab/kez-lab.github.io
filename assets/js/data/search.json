@@ -7,6 +7,10 @@ swcache: true
   {% for post in site.posts %}
   {
     "title": {{ post.title | jsonify }},
+    {% capture display_title %}{% include post-title.html post=post %}{% endcapture %}
+    "display_title": {{ display_title | jsonify }},
+    {% capture topic_label %}{% include post-topic.html post=post %}{% endcapture %}
+    "topic": {{ topic_label | jsonify }},
     "url": {{ post.url | relative_url | jsonify }},
     "categories": {{ post.categories | join: ', ' | jsonify }},
     "tags": {{ post.tags | join: ', ' | jsonify }},

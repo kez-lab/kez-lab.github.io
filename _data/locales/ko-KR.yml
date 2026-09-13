@@ -11,20 +11,20 @@ layout:
 tabs:
   # format: <filename_without_extension>: <value>
   home: 홈
-  categories: 카테고리
+  categories: 주제
   tags: 태그
   archives: 아카이브
   about: 정보
 
 # the text displayed in the search bar & search results
 search:
-  hint: 검색
+  hint: 글 제목·기술 검색
   cancel: 취소
   no_results: 검색 결과가 없습니다.
 
 panel:
   lastmod: 최근 업데이트
-  trending_tags: 인기 태그
+  trending_tags: 많이 다룬 주제
   toc: 이 글의 목차
 
 copyright:

@@ -47,75 +47,35 @@ refactor: true
   {% endfor %}
 {% endif %}
 
-<div id="post-list" class="flex-grow-1 px-xl-1">
-  <h1 class="visually-hidden">{{ site.title }}</h1>
-
+{% if paginator.page == 1 %}
+<header class="home-intro">
+  <p class="eyebrow">Kez Lab</p>
+  <h1>Android와 Kotlin<br>개발 기록</h1>
+  <p>개발하며 만난 문제와 해결 과정,<br class="mobile-break"> 직접 만들어 보며 얻은 판단을 남깁니다.</p>
+  <nav class="topic-nav" aria-label="주제별 글">
+    {% for topic in site.data.topics %}
+      <a href="{{ '/categories/' | relative_url }}#{{ topic.id }}">{{ topic.name }} <span aria-hidden="true">↗</span></a>
+    {% endfor %}
+  </nav>
+</header>
+{% endif %}
+{% if paginator.page != 1 %}<h1 class="visually-hidden">글 목록 {{ paginator.page }}페이지</h1>{% endif %}
+<section id="post-list" aria-labelledby="latest-label">
+  <div class="list-heading"><h2 id="latest-label">최근 글</h2><a href="{{ '/archives/' | relative_url }}">전체 기록 <span aria-hidden="true">→</span></a></div>
   {% for post in posts %}
-    <article class="card-wrapper card">
-      <a href="{{ post.url | relative_url }}" class="post-preview row g-0 flex-md-row-reverse">
-        {% assign card_body_col = '12' %}
-
-        {% if post.image %}
-          {% assign src = post.image.path | default: post.image %}
-          {% capture src %}{% include media-url.html src=src subpath=post.media_subpath %}{% endcapture %}
-
-          {% assign alt = post.image.alt | xml_escape | default: 'Preview Image' %}
-
-          {% assign lqip = null %}
-
-          {% if post.image.lqip %}
-            {% capture lqip_url %}{% include media-url.html src=post.image.lqip subpath=post.media_subpath %}{% endcapture %}
-            {% assign lqip = 'lqip="' | append: lqip_url | append: '"' %}
-          {% endif %}
-
-          <div class="col-md-5">
-            <img src="{{ src }}" alt="{{ alt }}" {{ lqip }}>
-          </div>
-
-          {% assign card_body_col = '7' %}
-        {% endif %}
-
-        <div class="col-md-{{ card_body_col }}">
-          <div class="card-body d-flex flex-column">
-            <h2 class="card-title my-2 mt-md-0">{{ post.title }}</h2>
-
-            <div class="card-text content mt-0 mb-3">
-              <p>{% include post-description.html %}</p>
-            </div>
-
-            <div class="post-meta flex-grow-1 d-flex align-items-end">
-              <div class="me-auto">
-                <!-- posted date -->
-                <i class="far fa-calendar fa-fw me-1"></i>
-                {% include datetime.html date=post.date lang=lang %}
-
-                <!-- categories -->
-                {% if post.categories.size > 0 %}
-                  <i class="far fa-folder-open fa-fw me-1"></i>
-                  <span class="categories">
-                    {% for category in post.categories %}
-                      {{ category }}
-                      {%- unless forloop.last -%},{%- endunless -%}
-                    {% endfor %}
-                  </span>
-                {% endif %}
-              </div>
-
-              {% if post.pin %}
-                <div class="pin ms-1">
-                  <i class="fas fa-thumbtack fa-fw"></i>
-                  <span>{{ site.data.locales[lang].post.pin_prompt }}</span>
-                </div>
-              {% endif %}
-            </div>
-            <!-- .post-meta -->
-          </div>
-          <!-- .card-body -->
-        </div>
-      </a>
+    <article class="post-entry">
+      <div class="entry-meta"><span class="eyebrow">{% include post-topic.html post=post %}</span>{% include datetime.html date=post.date lang=lang %}{% if post.pin %}<span>고정 글</span>{% endif %}</div>
+      <h2><a href="{{ post.url | relative_url }}">{% include post-title.html post=post %}</a></h2>
+      <p>{% include post-description.html max_length=140 %}</p>
+      {% if post.image %}
+        {% assign entry_image = post.image.path | default: post.image %}
+        <a class="entry-image" href="{{ post.url | relative_url }}" aria-label="{{ post.title | escape }}">
+          <img src="{% include media-url.html src=entry_image subpath=post.media_subpath %}" alt="{{ post.image.alt | default: post.title | escape }}">
+        </a>
+      {% endif %}
     </article>
   {% endfor %}
-</div>
+</section>
 <!-- #post-list -->
 
 {% if paginator.total_pages > 1 %}

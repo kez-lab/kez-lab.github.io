@@ -1,0 +1,20 @@
+- id: android
+  name: Android와 Compose
+  description: 화면 구성, 상태 관리, Android 프레임워크에서 만난 문제들.
+  categories: [Android, Compose, KMP]
+  tags: [Android, Jetpack Compose, Compose, KMP]
+- id: kotlin
+  name: Kotlin과 Coroutines
+  description: 언어의 동작부터 컬렉션, 코루틴과 Flow까지.
+  categories: [Kotlin]
+  tags: [Kotlin, Coroutines]
+- id: architecture
+  name: 아키텍처와 AI
+  description: 코드 구조와 설계 선택, AI와 함께 개발하는 방법.
+  categories: [Software Engineering]
+  tags: [Software Architecture, AI Agent, State Machine]
+- id: backend
+  name: 서버와 개발 도구
+  description: Ktor 서버, 빌드와 배포, 반복 작업을 줄이는 도구.
+  categories: [Backend]
+  tags: [Ktor, Android CLI, Gradle]

@@ -16,7 +16,8 @@ script_includes:
 
 <article class="px-1" data-toc="{{ enable_toc }}">
   <header>
-    <h1 data-toc-skip>{{ page.title }}</h1>
+    <p class="eyebrow post-topic">{% include post-topic.html post=page %}</p>
+    <h1 data-toc-skip>{% include post-title.html post=page heading=true %}</h1>
     {% if page.description %}
       <p class="post-desc fw-light mb-4">{{ page.description }}</p>
     {% endif %}
@@ -100,7 +101,7 @@ script_includes:
 
   {% if enable_toc %}
     <div id="toc-bar" class="d-flex align-items-center justify-content-between invisible">
-      <span class="label text-truncate">{{ page.title }}</span>
+      <span class="label text-truncate">{% include post-title.html post=page %}</span>
       <button
         type="button"
         class="toc-trigger btn me-1"
@@ -126,9 +127,9 @@ script_includes:
       <i class="fa-solid fa-angle-right fa-fw" aria-hidden="true"></i>
     </button>
 
-    <dialog id="toc-popup" class="p-0">
+    <dialog id="toc-popup" class="p-0" aria-labelledby="toc-dialog-label">
       <div class="header d-flex flex-row align-items-center justify-content-between">
-        <div class="label text-truncate py-2 ms-4">{{- site.data.locales[lang].panel.toc -}}</div>
+        <div id="toc-dialog-label" class="label text-truncate py-2 ms-4">{{- site.data.locales[lang].panel.toc -}}</div>
         <button
           id="toc-popup-close"
           type="button"

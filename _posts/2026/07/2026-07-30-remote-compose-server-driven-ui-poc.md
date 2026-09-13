@@ -102,11 +102,11 @@ AndroidX에는 `@RemoteComposable` 콘텐츠를 capture하는 공개 생성 API�
 
 샘플은 서버에 저장된 작업을 목록과 상세 화면으로 보여 주는 간단한 앱입니다.
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/kez-lab/Remote-Compose/main/samples/remote-state-lab/raw/verification/2026-07-11-korean-checklist/connection.png" width="30%" alt="Android 앱의 Ktor 서버 연결 화면">
-  <img src="https://raw.githubusercontent.com/kez-lab/Remote-Compose/main/samples/remote-state-lab/raw/verification/2026-07-11-dynamic-task-flow/list-scrolled-12-items.png" width="30%" alt="Remote Compose로 그린 작업 목록">
-  <img src="https://raw.githubusercontent.com/kez-lab/Remote-Compose/main/samples/remote-state-lab/raw/verification/2026-07-11-dynamic-task-flow/typed-task-detail.png" width="30%" alt="Remote Compose 작업 상세 화면">
-</p>
+<div class="screenshot-gallery">
+  <figure><img src="https://raw.githubusercontent.com/kez-lab/Remote-Compose/main/samples/remote-state-lab/raw/verification/2026-07-11-korean-checklist/connection.png" width="1080" height="2400" alt="Android 앱의 Ktor 서버 연결 화면"><figcaption>Android 앱의 Ktor 서버 연결 화면</figcaption></figure>
+  <figure><img src="https://raw.githubusercontent.com/kez-lab/Remote-Compose/main/samples/remote-state-lab/raw/verification/2026-07-11-dynamic-task-flow/list-scrolled-12-items.png" width="1080" height="2400" alt="Remote Compose로 그린 작업 목록"><figcaption>Remote Compose로 그린 작업 목록</figcaption></figure>
+  <figure><img src="https://raw.githubusercontent.com/kez-lab/Remote-Compose/main/samples/remote-state-lab/raw/verification/2026-07-11-dynamic-task-flow/typed-task-detail.png" width="1080" height="2400" alt="Remote Compose 작업 상세 화면"><figcaption>Remote Compose 작업 상세 화면</figcaption></figure>
+</div>
 
 앱을 실행하면 먼저 네이티브 Compose로 만든 서버 연결 화면이 나옵니다. 연결에 성공하면 Ktor 서버가 생성한 Remote Compose 문서를 받아 체크리스트를 표시합니다.
 

@@ -1,60 +1,79 @@
-/**
- * Mermaid-js loader
- */
-
-const MERMAID = 'mermaid';
-const themeMapper = Theme.getThemeMapper('default', 'dark');
-
-function refreshTheme(event) {
-  if (event.source === window && event.data && event.data.id === Theme.ID) {
-    // Re-render the SVG › <https://github.com/mermaid-js/mermaid/issues/311#issuecomment-332557344>
-    const mermaidList = document.getElementsByClassName(MERMAID);
-
-    [...mermaidList].forEach((elem) => {
-      const svgCode = elem.previousSibling.children.item(0).textContent;
-      elem.textContent = svgCode;
-      elem.removeAttribute('data-processed');
-    });
-
-    const newTheme = themeMapper[Theme.visualState];
-
-    mermaid.initialize({ theme: newTheme });
-    mermaid.init(null, `.${MERMAID}`);
-  }
-}
-
-function setNode(elem) {
-  const svgCode = elem.textContent;
-  const backup = elem.parentElement;
-  backup.classList.add('d-none');
-  // Create mermaid node
-  const mermaid = document.createElement('pre');
-  mermaid.classList.add(MERMAID);
-  const text = document.createTextNode(svgCode);
-  mermaid.appendChild(text);
-  backup.after(mermaid);
-}
-
+/** Render each diagram independently, keeping readable source on failure. */
 export function loadMermaid() {
-  if (
-    typeof mermaid === 'undefined' ||
-    typeof mermaid.initialize !== 'function'
-  ) {
-    return;
+  if (typeof mermaid === 'undefined' || typeof mermaid.render !== 'function') return;
+  const diagrams = [...document.querySelectorAll('.language-mermaid')].map((node) => {
+    const source = node.textContent;
+    const backup = node.closest('pre') || node;
+    const figure = document.createElement('figure');
+    figure.className = 'diagram-figure';
+    const canvas = document.createElement('div');
+    canvas.className = 'mermaid';
+    figure.appendChild(canvas);
+    backup.after(figure);
+    backup.hidden = true;
+    return { source, figure, canvas };
+  });
+  if (!diagrams.length) return;
+  let sequence = Promise.resolve();
+  let revision = 0;
+  async function render() {
+    document.querySelectorAll('.diagram-dialog[open]').forEach((dialog) => dialog.close());
+    const current = ++revision;
+    mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true,
+      theme: Theme.visualState === Theme.DARK ? 'dark' : 'default', fontFamily: 'system-ui, sans-serif' });
+    for (const [index, diagram] of diagrams.entries()) {
+      const { source, figure, canvas } = diagram;
+      figure.querySelectorAll('button, details').forEach((node) => node.remove());
+      try {
+        const { svg, bindFunctions } = await mermaid.render(`diagram-${current}-${index}`, source);
+        canvas.innerHTML = svg;
+        bindFunctions?.(canvas);
+        canvas.dataset.rendered = 'true';
+        const button = document.createElement('button');
+        button.className = 'diagram-expand';
+        button.type = 'button';
+        button.textContent = '다이어그램 크게 보기';
+        button.addEventListener('click', () => {
+          const dialog = document.createElement('dialog');
+          dialog.className = 'diagram-dialog';
+          dialog.setAttribute('aria-label', '다이어그램 확대');
+          const close = document.createElement('button');
+          close.type = 'button';
+          close.textContent = '닫기';
+          const enlarged = document.createElement('div');
+          enlarged.className = 'diagram-enlarged';
+          enlarged.appendChild(canvas.firstElementChild);
+          dialog.append(close, enlarged);
+          document.body.appendChild(dialog);
+          close.addEventListener('click', () => dialog.close());
+          dialog.addEventListener('close', () => {
+            canvas.appendChild(enlarged.firstElementChild);
+            dialog.remove();
+            button.focus({ preventScroll: true });
+          }, { once: true });
+          dialog.showModal();
+        });
+        figure.appendChild(button);
+      } catch {
+        canvas.replaceChildren();
+        canvas.dataset.rendered = 'false';
+        const fallback = document.createElement('details');
+        fallback.className = 'mermaid-source';
+        fallback.open = true;
+        const summary = document.createElement('summary');
+        summary.textContent = '도표를 표시하지 못했습니다. 원문 보기';
+        const code = document.createElement('pre');
+        code.textContent = source;
+        fallback.append(summary, code);
+        figure.appendChild(fallback);
+      }
+    }
   }
-
-  const initTheme = themeMapper[Theme.visualState];
-
-  let mermaidConf = {
-    theme: initTheme
-  };
-
-  const basicList = document.getElementsByClassName('language-mermaid');
-  [...basicList].forEach(setNode);
-
-  mermaid.initialize(mermaidConf);
-
+  const enqueue = () => { sequence = sequence.then(render); };
+  enqueue();
   if (Theme.switchable) {
-    window.addEventListener('message', refreshTheme);
+    window.addEventListener('message', (event) => {
+      if (event.source === window && event.data?.id === Theme.ID) enqueue();
+    });
   }
 }

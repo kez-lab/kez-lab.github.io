@@ -69,18 +69,24 @@
   {% assign relate_posts = relate_posts | push: match_posts[i] %}
 {% endfor %}
 
+{% assign selected_posts = '' | split: '' %}
+{% for related_url in page.related_posts %}
+  {% assign selected = site.posts | where: 'url', related_url | first %}
+  {% if selected and selected.url != page.url %}{% assign selected_posts = selected_posts | push: selected %}{% endif %}
+{% endfor %}
+{% assign relate_posts = selected_posts | concat: relate_posts | uniq | slice: 0, TOTAL_SIZE %}
 {% if relate_posts.size > 0 %}
   <aside id="related-posts" aria-labelledby="related-label">
     <h3 class="mb-4" id="related-label">
       {{- site.data.locales[include.lang].post.relate_posts -}}
     </h3>
-    <nav class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 mb-4">
+    <nav class="related-list">
       {% for post in relate_posts %}
-        <article class="col">
-          <a href="{{ post.url | relative_url }}" class="post-preview card h-100">
-            <div class="card-body">
+        <article>
+          <a href="{{ post.url | relative_url }}" class="related-link">
+            <div>
               {% include datetime.html date=post.date lang=include.lang %}
-              <h4 class="pt-0 my-2">{{ post.title }}</h4>
+              <h4>{% include post-title.html post=post %}</h4>
               <div class="text-muted">
                 <p>{% include post-description.html %}</p>
               </div>
