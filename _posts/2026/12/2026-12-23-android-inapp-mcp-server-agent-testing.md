@@ -1,7 +1,7 @@
 ---
 layout: post
-title: "[Android] 앱 안에 MCP 서버를 띄워 AI 에이전트로 자동로그인·API 모킹 테스트하기"
-description: "Android debug 빌드에 Ktor CIO와 공식 Kotlin MCP SDK로 In-App MCP 서버를 내장하고, Codex·Claude Code·AGY에서 자동로그인과 OkHttp API 모킹, 401 세션 만료를 실시간 검증한 기록입니다."
+title: "[Android] 앱 안에 MCP 서버를 띄워 AI 에이전트로 자동로그인과 API 모킹 테스트하기"
+description: "Android debug 빌드에 Ktor CIO와 Kotlin MCP SDK로 In-App MCP 서버를 넣고, Codex·Claude Code·AGY에서 자동로그인과 OkHttp API 모킹, 보안 가드, WebView CDP 연동까지 확인한 기록입니다."
 date: 2026-12-23T20:35:00+09:00
 categories:
   - Android
@@ -14,34 +14,39 @@ tags:
   - AI Agent
   - Ktor
   - OkHttp
+  - WebView
   - Compose
   - Testing
 ---
 
-AI 코딩 에이전트로 Android 화면을 고치고 에뮬레이터에서 확인하는 흐름은 이제 꽤 익숙해졌습니다. `android` CLI나 외부 모바일 MCP 서버를 붙이면 에이전트가 화면 트리를 읽고 버튼을 탭하거나 스크린샷을 찍어 확인하는 일까지 혼자 처리합니다.
+요즘은 AI 코딩 에이전트로 Android 화면을 고치고 에뮬레이터에서 바로 확인하는 흐름이 꽤 자연스러워졌습니다. `android` CLI나 외부 모바일 MCP 서버를 붙여두면 에이전트가 화면 트리를 읽고 버튼을 누르거나 스크린샷을 찍어 확인하는 작업까지 알아서 처리합니다.
 
-그런데 막상 실무에 가까운 시나리오를 검증하려고 하면 금방 벽에 부딪힙니다.
+그런데 조금만 실무에 가까운 상황을 재현하려고 하면 금방 막힙니다.
 
-예를 들어 VIP 등급 계정에 `vip_banner_v2` Feature Flag가 켜진 상태에서 `/api/v1/orders` API가 `500` 에러를 뱉거나, 응답이 2.5초 지연된 뒤 `401 Unauthorized`로 세션이 만료되는 상황을 확인해야 한다고 해보죠. 외부 UI 자동화 도구만으로는 매번 로그인 화면에 이메일과 비밀번호를 타이핑해야 하고, 서버가 마침 500 에러나 401 응답을 내려주길 기다릴 수도 없습니다. 결국 개발자가 사내 디버그 메뉴를 손으로 누르거나, 임시 목 코드를 끼워 넣었다가 다시 지우는 수작업으로 돌아가게 됩니다.
+예를 들어 VIP 등급 계정에 `vip_banner_v2` 플래그가 켜진 상태에서 `/api/v1/orders`가 `500` 에러를 내려주거나, 응답이 2.5초 지연된 뒤 `401 Unauthorized`가 떨어져 로그아웃되는 화면을 확인해야 한다고 해보죠.
 
-이 작업을 반대로 뒤집어봤습니다. 에이전트가 앱 바깥에서 화면만 두드리는 대신, **Android `debug` 빌드 안에 경량 MCP 서버를 직접 띄워 자동로그인, OkHttp API 모킹, Feature Flag, 내부 상태 조회를 툴로 열어주면** 어떨까요?
+바깥에서 화면만 조작하는 도구로는 매번 로그인 화면에 계정 정보를 입력해야 합니다. 백엔드가 내가 원하는 타이밍에 마침 500이나 401을 내려줄 리도 없으니, 결국 개발자가 디버그 메뉴를 손으로 찾아 누르거나 임시 모킹 코드를 넣었다가 지우는 수작업으로 돌아가게 됩니다.
 
-오늘은 Jetpack Compose 샘플 앱(`ShopMcpSample`)의 `debug` 소스셋에 **Ktor CIO + 공식 Kotlin MCP SDK** 기반 In-App MCP 서버를 넣고, Codex CLI·Claude Code·AGY에서 앱 내부 기능을 직접 제어해 검증한 과정과 실제 실행 영상을 설명해보겠습니다.
+반대로 생각해보면 어떨까요? 에이전트가 앱 바깥에서 화면만 두드리는 대신, Android `debug` 빌드 안에 작은 MCP 서버를 띄워 자동로그인이나 API 모킹, Feature Flag 변경 같은 내부 기능을 직접 툴로 열어주는 것입니다.
 
-## 외부 UI 제어 MCP만으로는 왜 막힐까?
+오늘은 Jetpack Compose 샘플 앱(`ShopMcpSample`)의 `debug` 소스셋에 Ktor CIO와 공식 Kotlin MCP SDK로 In-App MCP 서버를 심고, 실제 에뮬레이터에서 에이전트로 테스트를 돌려본 과정을 설명해보겠습니다.
 
-모바일 테스트에서 MCP를 붙이는 방식은 크게 두 갈래로 나뉩니다. 하나는 `mobile-mcp`, `Appium MCP`, `Maestro MCP`처럼 **앱 바깥**에서 ADB나 접근성 트리로 화면을 조작하는 방식이고, 다른 하나는 **앱 안쪽**에 디버그 전용 MCP 서버를 넣어 내부 상태와 네트워크 인터셉터를 직접 다루는 방식입니다.
+## 외부 UI 자동화만으로는 왜 번거로울까?
 
-| 구분 | 외부 UI 제어 MCP (`mobile-mcp`, `Maestro` 등) | In-App MCP (`debug` 빌드 내장) |
+모바일 환경에 MCP를 붙이는 방식은 크게 두 가지입니다. `mobile-mcp`나 `Maestro`처럼 앱 바깥에서 ADB와 접근성 트리로 화면을 누르는 방식이 있고, 앱 안쪽에 디버그 전용 MCP 서버를 넣어 메모리 상태와 네트워크 인터셉터를 직접 건드리는 방식이 있습니다.
+
+| 구분 | 외부 UI 제어 도구 (`mobile-mcp`, `Maestro` 등) | 앱 내부 MCP (`debug` 빌드 내장) |
 | --- | --- | --- |
-| 주된 역할 | 실제 사용자처럼 탭, 스크롤, 화면 캡처 | 로그인 세션 주입, API 응답 모킹, Feature Flag 토글, 내부 상태 조회 |
-| 전제 조건 준비 | 로그인·온보딩 화면을 매번 UI로 통과해야 함 | `auth_auto_login("vip")` 한 번으로 10ms 내 상태 세팅 |
-| 장애·엣지케이스 재현 | 백엔드 상태나 외부 프록시에 의존 | OkHttp 인터셉터에 `500`, `401`, `delayMs`를 런타임 주입 |
-| 검증 범위 | 화면에 그려진 텍스트와 레이아웃 | 화면에 보이지 않는 `StateFlow`, 최근 네트워크 로그, Mock 적용 여부까지 JSON으로 확인 |
+| 맡는 역할 | 실제 사용자처럼 탭, 스크롤, 화면 캡처 | 세션 주입, API 응답 모킹, Feature Flag 변경, 내부 상태 조회 |
+| 사전 상태 준비 | 로그인과 온보딩 화면을 매번 UI로 통과 | `auth_auto_login("vip")` 한 번으로 즉시 진입 |
+| 에러와 지연 재현 | 서버 상태나 외부 프록시 설정에 의존 | OkHttp 인터셉터에 `500`, `401`, `delayMs`를 런타임 주입 |
+| 확인 범위 | 화면에 그려진 텍스트와 컴포넌트 | 화면에 안 보이는 `StateFlow` 값과 최근 네트워크 응답 로그 |
 
-둘 중 하나만 고르는 문제가 아닙니다. 전제 조건 세팅과 장애 주입, 내부 상태 확인은 In-App MCP가 맡고, 실제 사용자가 보는 레이아웃과 터치 동작은 `android screen`이나 외부 UI 도구가 확인하도록 나누면 테스트 속도와 안정성이 같이 올라갑니다.
+어느 한쪽이 다른 쪽을 대체하는 관계는 아닙니다.
 
-전체 연결 흐름은 단순합니다. Android 앱의 `debug` 빌드만 로컬 루프백(`127.0.0.1:8787`)으로 MCP 서버를 열고, 호스트 Mac에서 `adb forward tcp:8787 tcp:8787`로 포트를 이어줍니다.
+로그인이나 에러 주입처럼 손이 많이 가는 밑준비는 앱 안쪽의 MCP가 맡고, 실제 화면이 제대로 그려졌는지나 터치 동선이 자연스러운지는 `android screen` 같은 외부 UI 도구로 확인하면 테스트가 훨씬 빨라집니다.
+
+연결 구조도 단순합니다. `debug` 빌드만 로컬 루프백(`127.0.0.1:8787`)으로 포트를 열고, 호스트 Mac에서 `adb forward`로 이어주면 끝입니다.
 
 ```text
 [Codex / Claude Code / AGY]
@@ -50,33 +55,35 @@ AI 코딩 에이전트로 Android 화면을 고치고 에뮬레이터에서 확�
   adb forward tcp:8787 tcp:8787
         │
         ▼
-[Android Debug APK — 127.0.0.1:8787]
+[Android Debug APK - 127.0.0.1:8787]
   ├── Ktor CIO + kotlin-sdk-server (McpDebugBridge)
-  ├── AuthSessionStore      ◀── auth_auto_login / auth_logout
-  ├── FeatureFlagStore      ◀── feature_flag_set
-  ├── AgentMockInterceptor  ◀── api_set_mock / api_clear_mocks (OkHttp)
-  └── AppContainer State    ◀── app_navigate / app_get_state
+  ├── AuthSessionStore      <-- auth_auto_login / auth_logout
+  ├── FeatureFlagStore      <-- feature_flag_set
+  ├── AgentMockInterceptor  <-- api_set_mock / api_clear_mocks (OkHttp)
+  └── AppContainer State    <-- app_navigate / app_get_state
 ```
 
-## Android 앱 안에 MCP 서버를 어떻게 넣었나
+## debug 빌드에만 MCP 서버 넣기
 
-샘플 앱은 로그인(`LoginScreen`), 상품 홈(`HomeScreen`), 주문 내역(`OrderScreen`) 3개 화면으로 구성했습니다. 중요한 원칙은 하나입니다. **MCP 서버 코드와 Ktor 의존성은 `release` 빌드가 절대 알지 못하게 물리적으로 떼어내는 것**이죠.
+샘플 앱은 로그인(`LoginScreen`), 상품 홈(`HomeScreen`), 주문 내역(`OrderScreen`) 세 화면으로 만들었습니다.
 
-`app/build.gradle.kts`에서 MCP와 Ktor 서버 의존성은 전부 `debugImplementation`으로만 선언합니다. 이번 샘플은 Kotlin `2.3.20`, AGP `9.0.1`, `minSdk = 26` 환경에서 Kotlin 2.3 메타데이터와 호환되는 `kotlin-sdk-server:0.14.0`과 `ktor-server-cio:3.4.3`을 묶었습니다.
+코드를 짜기 전에 제일 먼저 못 박아둔 기준은 `release` 빌드가 MCP 서버나 Ktor의 존재 자체를 모르게 분리하는 것이었습니다. `if (BuildConfig.DEBUG)` 분기만으로는 프로덕션 APK에 서버 라이브러리가 함께 묶여 들어갈 수 있으니까요.
+
+그래서 `app/build.gradle.kts`에서 MCP와 Ktor 의존성은 모두 `debugImplementation`으로만 선언했습니다. Kotlin `2.3.20`, AGP `9.0.1`, `minSdk = 26` 환경에서 Kotlin 2.3 메타데이터와 호환되는 `kotlin-sdk-server:0.14.0`과 `ktor-server-cio:3.4.3` 조합을 사용했습니다. (참고로 `kotlin-sdk-server` `0.15.0` 이상은 Kotlin `2.4` 메타데이터를 요구해서 버전 선택에 주의해야 합니다.)
 
 ```kotlin
 dependencies {
   implementation(libs.okhttp)
   implementation(libs.kotlinx.serialization.json)
 
-  // Debug-only In-App MCP Server (never packaged into release APK)
+  // release APK에는 포함되지 않도록 debugImplementation으로만 선언
   debugImplementation(libs.mcp.kotlin.sdk.server)
   debugImplementation(libs.ktor.server.cio)
   debugImplementation(libs.ktor.server.sse)
 }
 ```
 
-공통 소스셋(`src/main`)에는 얇은 인터페이스(`DebugBridge`)와 아무 일도 하지 않는 `NoOpDebugBridge`만 둡니다. 실제 구현체 분기는 `src/debug`와 `src/release`에 같은 이름의 `DebugBridgeFactory`를 각각 두는 방식으로 처리했습니다.
+공통 소스셋(`src/main`)에는 빈 껍데기 인터페이스인 `DebugBridge`와 아무 동작도 하지 않는 `NoOpDebugBridge`만 두었습니다. 그리고 `src/debug`와 `src/release`에 같은 이름의 `DebugBridgeFactory`를 각각 만들어 구현체를 갈랐습니다.
 
 ```kotlin
 // app/src/main/kotlin/dev/kezlab/shopmcp/debug/DebugBridge.kt
@@ -98,15 +105,15 @@ object DebugBridgeFactory {
 }
 ```
 
-`ShopMcpApplication.onCreate()`는 `DebugBridgeFactory.create()`를 호출해 `AppContainer`에 넘기기만 합니다. `release` 빌드에서는 `OkHttpClient`에도 인터셉터가 붙지 않고, 서버 포트도 열리지 않으며, 화면 상단 디버그 HUD도 렌더링되지 않습니다.
+`ShopMcpApplication.onCreate()`에서는 `DebugBridgeFactory.create()`만 호출합니다. 이렇게 해두면 `release` 빌드에서는 `OkHttpClient`에 모킹 인터셉터가 붙지 않고, 포트도 열리지 않으며, 화면 상단의 디버그 상태 바도 그려지지 않습니다.
 
-## 띄우자마자 마주친 두 가지 함정
+## 실행하자마자 마주친 두 가지 문제
 
-초기 코드를 컴파일해 Pixel 9 에뮬레이터에 올렸을 때 빌드는 한 번에 통과했지만, 앱을 실행하자마자 두 가지 문제를 바로 마주쳤습니다.
+컴파일은 한 번에 통과했는데, 막상 Pixel 9 에뮬레이터에 앱을 올리자마자 두 가지 문제를 겪었습니다.
 
-### 1. Ktor `SSE` 플러그인 중복 설치 예외
+### SSE 플러그인 중복 설치 예외
 
-공식 예제들을 참고해 습관적으로 `install(SSE)`를 먼저 적은 뒤 `routing { mcpStatelessStreamableHttp("/mcp") { ... } }`를 연결했습니다. 그랬더니 앱 실행 직후 `logcat`에 바로 예외가 찍혔습니다.
+처음에는 Ktor 서버 예제들을 보던 습관대로 `install(SSE)`를 먼저 적고, 그 아래 `routing` 블록에 `mcpStatelessStreamableHttp("/mcp")`를 붙였습니다. 그랬더니 앱이 뜨자마자 `logcat`에 예외가 찍히면서 서버가 죽더군요.
 
 ```text
 E InAppMcpServer: io.ktor.server.application.DuplicatePluginException:
@@ -115,9 +122,9 @@ E InAppMcpServer: io.ktor.server.application.DuplicatePluginException:
   at io.modelcontextprotocol.kotlin.sdk.server.KtorServerKt.mcpStatelessStreamableHttp(KtorServer.kt:265)
 ```
 
-스택 트레이스를 따라가 보니 `kotlin-sdk-server:0.14.0`의 `mcpStatelessStreamableHttp`가 내부에서 이미 `SSE` 플러그인을 설치하고 있었습니다. 바깥쪽 `install(SSE)`를 빼야 충돌이 사라집니다.
+스택 트레이스에 찍힌 `KtorServer.kt:265`를 열어보니 `mcpStatelessStreamableHttp`가 내부에서 이미 `SSE` 플러그인을 설치하고 있었습니다. 바깥에 적어둔 `install(SSE)`를 지우니 바로 해결됐습니다.
 
-동시에 스택 트레이스 아래쪽에서 `Application.onCreate()` 메인 스레드에서 Ktor의 `runBlocking` 초기화가 돌고 있는 것도 눈에 띄었습니다. 서버 기동을 `CoroutineScope(SupervisorJob() + Dispatchers.IO)`로 옮겨 콜드 스타트 블로킹과 메인 스레드 네트워크 예외 가능성을 함께 막았습니다.
+로그를 보다가 한 가지 더 고친 부분이 있습니다. `Application.onCreate()` 메인 스레드에서 Ktor 엔진 초기화를 바로 호출하고 있었는데, 콜드 스타트를 붙잡을 뿐 아니라 네트워크 초기화 예외가 생길 여지도 있었습니다. 서버 기동 전체를 `Dispatchers.IO` 코루틴 안으로 옮겨 메인 스레드와 분리했습니다.
 
 ```kotlin
 override fun start(container: AppContainer) {
@@ -142,11 +149,15 @@ override fun start(container: AppContainer) {
 }
 ```
 
-### 2. 앱을 재실행하면 MCP 세션이 끊기는 문제
+### 앱을 다시 띄우면 끊기는 MCP 세션
 
-Android 개발 중에는 코드를 고치고 `./gradlew installDebug`로 앱을 재설치하거나 프로세스를 강제 종료하는 일이 수시로 일어납니다. 일반적인 Stateful Streamable HTTP나 SSE 세션을 쓰면 앱 프로세스가 재시작되는 순간 메모리에 들고 있던 세션 ID가 사라져, 호스트의 AI 에이전트가 다음 툴을 호출할 때 세션 오류로 끊어집니다.
+Android 개발을 하다 보면 코드를 조금 고치고 `./gradlew installDebug`로 앱을 다시 깔거나 프로세스를 강제 종료하는 일이 몇 분마다 반복됩니다.
 
-여기서 `mcpStatelessStreamableHttp`를 선택한 이유가 분명해집니다. 요청마다 서버 세션을 유지하지 않기 때문에, 실제로 `adb shell am force-stop dev.kezlab.shopmcp`로 프로세스를 완전히 죽였다가 다시 띄운 직후 `initialize` 핸드셰이크를 다시 보내지 않고 `tools/call` (`app_get_state`)을 바로 던져도 정상 응답이 돌아옵니다.
+만약 서버가 세션 ID를 메모리에 들고 있는 Stateful 방식으로 동작한다면 어떨까요? 앱 프로세스가 재시작되는 순간 기존 세션이 날아가 버려서, 호스트에 떠 있는 Claude Code나 Codex가 다음 툴을 호출할 때 세션 에러를 내며 멈추게 됩니다.
+
+제가 `mcpStatelessStreamableHttp`를 고른 이유가 바로 여기 있습니다. 요청마다 서버 세션을 유지하지 않기 때문에 앱이 죽었다가 다시 살아나도 에이전트 연결을 다시 맺을 필요가 없습니다.
+
+실제로 프로세스를 강제로 죽이고 다시 띄운 직후, `initialize` 핸드셰이크 없이 곧바로 `tools/call` 요청을 던져보면 정상 응답이 내려옵니다.
 
 ```bash
 adb shell am force-stop dev.kezlab.shopmcp
@@ -159,21 +170,21 @@ curl -sS -X POST http://127.0.0.1:8787/mcp \
   -d '{"jsonrpc":"2.0","id":99,"method":"tools/call","params":{"name":"app_get_state","arguments":{}}}'
 ```
 
-앱을 고치고 다시 올릴 때마다 에이전트를 껐다 켤 필요가 없다는 뜻입니다.
+코드를 수정해 다시 빌드하고 올린 뒤에도 켜두었던 에이전트 창에서 대화를 그대로 이어갈 수 있어서 개발 흐름이 끊기지 않습니다.
 
-## 자동로그인과 OkHttp API 모킹은 어떻게 붙였나
+## 자동로그인과 OkHttp 모킹 연결하기
 
-테스트 용이성을 높이기 위해 앱 안에 등록한 MCP 툴은 7개입니다.
+샘플 앱에는 자주 손이 가는 작업 위주로 7개의 MCP 툴을 등록했습니다.
 
-- `auth_auto_login(role, name?, navigateTo?)`: `member`, `vip`, `expired` 세션을 즉시 주입하고 지정 화면으로 이동
-- `auth_logout()`: 세션 초기화 후 로그인 화면 복귀
-- `api_set_mock(path, statusCode, bodyJson?, delayMs?)`: OkHttp 인터셉터에 경로별 모킹 규칙 등록
-- `api_clear_mocks()`: 등록된 모킹 규칙 전체 해제
-- `feature_flag_set(key, enabled)`: `vip_banner_v2` 같은 런타임 플래그 변경
-- `app_navigate(route, refresh?)`: `login`, `home`, `orders`로 즉시 이동 및 재조회 트리거
-- `app_get_state()`: 현재 라우트, 로그인 세션, Feature Flag, 주문 화면 `OrdersUiState`, 활성 Mock 규칙, 최근 OkHttp 요청/응답 로그를 JSON으로 반환
+- `auth_auto_login(role, name?, navigateTo?)`: `member`, `vip`, `expired` 세션을 바로 주입하고 원하는 화면으로 이동
+- `auth_logout()`: 세션 초기화 후 로그인 화면으로 복귀
+- `api_set_mock(path, statusCode, bodyJson?, delayMs?)`: OkHttp 인터셉터에 경로별 응답 코드, JSON 본문, 지연 시간 등록
+- `api_clear_mocks()`: 등록된 모킹 규칙 전체 초기화
+- `feature_flag_set(key, enabled)`: `vip_banner_v2` 같은 런타임 플래그 토글
+- `app_navigate(route, refresh?)`: `login`, `home`, `orders` 화면 전환 및 재조회
+- `app_get_state()`: 현재 화면 라우트, 로그인 세션, 플래그, 주문 화면 UI 상태, 활성 모킹 규칙, 최근 네트워크 로그를 JSON으로 반환
 
-API 모킹의 핵심은 `src/debug`에 둔 `AgentMockInterceptor`입니다. `ConcurrentHashMap`에 경로별 규칙을 보관하고, 일치하는 요청이 들어오면 지정한 `delayMs`만큼 지연시킨 뒤 `X-ShopMcp-Mocked: true` 헤더를 붙여 합성 응답을 돌려줍니다.
+API 모킹은 `src/debug`에 둔 `AgentMockInterceptor`가 담당합니다. `ConcurrentHashMap`에 경로별 규칙을 들고 있다가 일치하는 요청이 지나가면 `delayMs`만큼 대기한 뒤 합성 응답을 만들어 돌려줍니다.
 
 ```kotlin
 class AgentMockInterceptor(
@@ -210,49 +221,53 @@ class AgentMockInterceptor(
 }
 ```
 
-여기서 한 가지 디테일을 더했습니다. `ShopApiClient`의 `OkHttpClient` 체인 맨 앞에 경량 `NetworkLoggingInterceptor`를 함께 두어 최근 요청·응답(경로, 상태 코드, 소요 시간, `mocked` 여부, 응답 본문 미리보기)을 메모리에 쌓아둡니다. 에이전트가 `app_get_state()`를 호출하면 UI 상태와 네트워크 기록을 한꺼번에 받아 **"화면이 에러 카드를 띄웠을 뿐 아니라 실제로 `/api/v1/orders`가 `500` mocked 응답을 받았는지"**까지 검증하게 됩니다.
+화면만 바뀌고 끝이면 한 가지 아쉬운 점이 남습니다. 화면에 에러 문구가 떴더라도 이게 정말 `/api/v1/orders`가 `500` 모킹 응답을 받아서 뜬 건지, 아니면 파싱 오류 같은 다른 예외 때문에 뜬 건지 화면 캡처만으로는 구분하기 어렵거든요.
 
-## 실제 AI 에이전트 테스트 영상으로 확인하기
+그래서 `OkHttpClient` 체인 앞단에 최근 요청 경로, 상태 코드, 소요 시간, `X-ShopMcp-Mocked` 헤더 여부를 메모리에 기록하는 작은 로깅 인터셉터를 함께 붙여두었습니다. 에이전트가 `app_get_state()`를 호출하면 현재 Compose UI 상태와 실제 네트워크 수신 기록을 한 번에 대조해 확인할 수 있습니다.
 
-말보다 실행 화면이 빠릅니다. Pixel 9 에뮬레이터에 `app-debug.apk`를 올리고 `adb forward tcp:8787 tcp:8787`을 연 뒤, 호스트 Mac에서 **Codex CLI**가 `http://127.0.0.1:8787/mcp`에 직접 붙어 두 가지 테스트 시나리오를 실행한 실제 녹화입니다. 오른쪽 화면은 에뮬레이터에서 `adb shell screenrecord`로 캡처한 원본 영상이고, 왼쪽 터미널은 각 MCP 툴 호출 시점에 맞춰 동기화한 실제 실행 로그입니다.
+## 실제로 에이전트를 붙여 돌려보니
 
-### 시나리오 1: VIP 자동로그인 + Feature Flag + 500 장애 모킹
+코드만 보면 체감이 잘 안 될 수 있으니 실제 실행 녹화를 잠깐 보시죠.
 
-첫 번째 프롬프트에서는 에이전트에게 다섯 단계를 순서대로 시켰습니다. 로그인 화면에서 시작해 VIP 자동로그인, `vip_banner_v2` 활성화, `/api/v1/orders` 500 에러 모킹(1,200ms 지연), 주문 화면 이동, 그리고 `app_get_state()`로 내부 상태 확인까지 한 번에 진행합니다.
+Pixel 9 에뮬레이터에 `app-debug.apk`를 띄우고 `adb forward tcp:8787 tcp:8787`을 연결한 뒤, 호스트 Mac에서 Codex CLI가 `http://127.0.0.1:8787/mcp`를 호출해 두 가지 시나리오를 검증한 영상입니다. 오른쪽은 `adb shell screenrecord`로 뜬 에뮬레이터 원본 화면이고, 왼쪽은 각 툴 호출 타임스탬프에 맞춰 동기화한 실행 로그입니다.
+
+### VIP 자동로그인 뒤 500 장애 띄우기
+
+첫 번째 테스트에서는 로그인 화면에서 시작해 VIP 자동로그인, `vip_banner_v2` 플래그 활성화, `/api/v1/orders` 500 에러 모킹(1,200ms 지연), 주문 내역 진입, 그리고 `app_get_state()` 검증까지 한 프롬프트로 실행했습니다.
 
 <figure class="diagram-figure">
   <video class="embed-video file" controls autoplay loop muted playsinline poster="{{ '/assets/img/android-inapp-mcp/inapp-mcp-vip-500-poster.webp' | relative_url }}">
     <source src="{{ '/assets/img/android-inapp-mcp/inapp-mcp-vip-500-demo.mp4' | relative_url }}" type="video/mp4">
     브라우저가 video 태그를 지원하지 않습니다. <a href="{{ '/assets/img/android-inapp-mcp/inapp-mcp-vip-500-demo.mp4' | relative_url }}">시나리오 1 실행 영상(MP4)</a>을 직접 열어 확인해주세요.
   </video>
-  <figcaption class="text-center pt-2 pb-2">Codex CLI가 In-App MCP 툴 5개를 순차 호출해 VIP 로그인, 배너 플래그, 500 장애 화면, 내부 상태까지 검증하는 실제 녹화(23.6초).</figcaption>
+  <figcaption class="text-center pt-2 pb-2">Codex CLI가 In-App MCP 툴 5개를 호출해 VIP 로그인, 배너 플래그, 500 에러 화면, 내부 상태까지 확인하는 실행 화면(23.6초).</figcaption>
 </figure>
 
-로그 타임스탬프를 보면 각 MCP 툴 호출 자체는 대부분 `10ms` 안팎으로 끝납니다. 상단 `IN-APP MCP` 디버그 바가 `last: app_get_state() | /api/v1/orders->500`으로 즉시 갱신되고, `1,200ms` 지연 로딩 뒤에 `HTTP 500 오류가 발생했습니다` 카드가 뜨는 흐름이 그대로 보입니다.
+로그에 찍힌 소요 시간을 보면 개별 MCP 툴 호출은 대부분 `10ms` 안팎에서 끝납니다. UI 자동화로 이메일과 비밀번호를 치고 기다리는 시간이 통째로 사라지고, 1,200ms 로딩 스피너 뒤에 `HTTP 500 오류가 발생했습니다` 카드가 뜨는 장면만 정확히 검증합니다.
 
-### 시나리오 2: 2.5초 지연 빈 목록 → 401 세션 만료 자동 로그아웃
+### 2.5초 지연 응답과 401 세션 만료
 
-두 번째 시나리오는 사람이 수동 QA로 재현하기 특히 번거로운 케이스입니다. 같은 주문 화면에서 먼저 `200 []` 응답에 `2,500ms` 지연을 걸어 로딩 스피너와 빈 상태 UI를 확인한 뒤, 곧바로 `401 Unauthorized`를 주입해 앱이 세션을 만료 처리하고 로그인 화면으로 되돌려 보내는지 검증합니다.
+두 번째는 수동으로 테스트할 때 유독 귀찮은 시나리오입니다. 같은 주문 화면에서 먼저 `200 []` 빈 배열 응답에 2,500ms 지연을 걸어 로딩과 빈 화면 UI를 확인하고, 이어서 `401 Unauthorized`를 주입해 앱이 세션을 만료시키고 로그인 화면으로 되돌아가는지 확인했습니다.
 
 <figure class="diagram-figure">
   <video class="embed-video file" controls autoplay loop muted playsinline poster="{{ '/assets/img/android-inapp-mcp/inapp-mcp-edge-cases-poster.webp' | relative_url }}">
     <source src="{{ '/assets/img/android-inapp-mcp/inapp-mcp-edge-cases-demo.mp4' | relative_url }}" type="video/mp4">
     브라우저가 video 태그를 지원하지 않습니다. <a href="{{ '/assets/img/android-inapp-mcp/inapp-mcp-edge-cases-demo.mp4' | relative_url }}">시나리오 2 실행 영상(MP4)</a>을 직접 열어 확인해주세요.
   </video>
-  <figcaption class="text-center pt-2 pb-2">2.5초 지연 빈 응답 확인 후 401 모킹으로 자동 로그아웃·세션 만료 배너 노출까지 검증하고 목을 정리하는 실제 녹화(28.6초).</figcaption>
+  <figcaption class="text-center pt-2 pb-2">2.5초 지연 빈 목록 확인 후 401 응답으로 자동 로그아웃과 세션 만료 배너를 검증하고 모킹을 해제하는 실행 화면(28.6초).</figcaption>
 </figure>
 
-`401` 응답이 들어오자마자 `OrderScreen`이 `authSessionStore.expireSession(...)`을 호출해 `LoginScreen`으로 돌아가고, 에이전트가 `app_get_state()`로 `route=LOGIN`, `auth=SESSION_EXPIRED`를 확인한 뒤 `api_clear_mocks()`로 깔끔하게 뒷정리까지 마쳤습니다.
+`401`이 떨어지자마자 `OrderScreen`이 세션을 만료 처리하고 `LoginScreen`으로 복귀합니다. 에이전트는 `app_get_state()`로 `route=LOGIN`과 `auth=SESSION_EXPIRED`까지 확인한 뒤 `api_clear_mocks()`로 등록해둔 모킹 규칙을 지우고 마무리합니다.
 
-## Claude Code, Codex, AGY에서 똑같이 붙을까?
+## Claude Code, Codex, AGY에서도 그대로 붙을까?
 
-서버가 표준 Streamable HTTP MCP 스펙을 따르기 때문에, 앱 쪽 코드를 한 줄도 바꾸지 않고 여러 에이전트 클라이언트에서 같은 엔드포인트를 공유합니다. 호스트에서 포트 포워딩만 먼저 열어두면 됩니다.
+표준 Streamable HTTP MCP 스펙을 그대로 썼기 때문에 에이전트마다 앱 코드를 따로 손볼 일은 없습니다. 포트 포워딩만 먼저 한 번 열어두면 됩니다.
 
 ```bash
 adb forward tcp:8787 tcp:8787
 ```
 
-그다음 사용 중인 에이전트에 `http://127.0.0.1:8787/mcp`를 등록합니다.
+그다음 평소 쓰는 CLI 에이전트에 로컬 엔드포인트를 등록합니다.
 
 ```bash
 # Claude Code
@@ -261,38 +276,119 @@ claude mcp add --transport http shopmcp http://127.0.0.1:8787/mcp
 # Codex CLI
 codex mcp add shopmcp --url http://127.0.0.1:8787/mcp
 
-# AGY (Antigravity CLI — http/https URL은 http transport로 자동 인식)
+# AGY (http/https URL은 http transport로 자동 인식)
 agy mcp add shopmcp http://127.0.0.1:8787/mcp
 ```
 
-실제로 Claude Code에 임시 `--mcp-config`로 연결했을 때 초기화 로그에서 `shopmcp` 서버가 `status: "connected"`로 잡히고 `mcp__shopmcp__auth_auto_login`을 포함한 7개 툴이 전부 자동 등록되는 것을 확인했습니다. Codex CLI에서는 위 영상처럼 7개 툴을 라이브로 실행해 검증까지 마쳤고, `agy mcp add` 역시 HTTP URL 자동 감지를 지원합니다.
+Claude Code에서도 임시 `--mcp-config`를 넘겨 확인해보니 초기화 직후 `shopmcp`가 `status: "connected"`로 올라오고 `mcp__shopmcp__auth_auto_login`을 비롯한 7개 툴이 모두 잡혔습니다. 한 번 앱 안에 만들어두면 팀원마다 쓰는 코딩 에이전트가 달라도 똑같이 붙여 쓸 수 있습니다.
 
-## Release APK에는 정말 한 줄도 안 들어가나?
+## Release APK에는 정말 안 들어갈까?
 
-디버그 백도어를 넣을 때 가장 신경 쓰이는 부분은 단연 **배포 빌드 유출**입니다. "sourceSet을 나눴으니 안 들어갔겠지"라고 넘기지 않고, 실제 `./gradlew assembleDebug assembleRelease`로 뽑힌 두 APK의 DEX 파일을 직접 스캔해봤습니다.
+디버그 전용 서버를 넣을 때 가장 찝찝한 건 역시 배포 빌드에 코드가 섞여 나가는 사고입니다. 소스셋을 나눴으니 괜찮겠지 하고 넘어가기보다, `./gradlew assembleDebug assembleRelease`로 뽑은 두 APK 안의 DEX 파일 문자열을 직접 훑어봤습니다.
 
 | 빌드 | APK 크기 | `McpDebugBridge` | `AgentMockInterceptor` | `io/modelcontextprotocol/` | `io/ktor/server/cio/` |
 | --- | --- | --- | --- | --- | --- |
 | `app-debug.apk` | `21.85 MB` | `121` | `15` | `3,709` | `183` |
 | `app-release-unsigned.apk` | `12.15 MB` | `0` | `0` | `0` | `0` |
 
-`app-release-unsigned.apk`에서는 MCP SDK, Ktor CIO 서버, `McpDebugBridge`, `AgentMockInterceptor` 문자열이 단 한 건도 검출되지 않았습니다. 디버그 APK 크기가 약 `9.7 MB` 늘어나지만 개발 빌드 한정이고, 릴리즈 바이너리에는 영향이 없습니다.
+`app-release-unsigned.apk`에서는 MCP SDK와 Ktor CIO는 물론이고 `McpDebugBridge`, `AgentMockInterceptor` 흔적이 한 건도 나오지 않았습니다. `debug` APK 용량이 약 `9.7 MB` 늘어나긴 하지만 개발용 빌드에 한정되고 배포 바이너리는 깔끔하게 유지됩니다.
 
-디버그 빌드 자체의 네트워크 노출도 신경 써야 합니다. 서버 바인딩을 `0.0.0.0`으로 열면 같은 Wi-Fi 망의 다른 기기에서 테스트 기기의 MCP 엔드포인트에 접근할 여지가 생깁니다. 반드시 `host = "127.0.0.1"`로 묶고 USB/에뮬레이터의 `adb forward`로만 통신하게 두어야 안전합니다.
+## 로컬 포트만 막아두면 안전할까?
 
-## 모든 Android 프로젝트에 이걸 넣어야 할까?
+처음에는 서버 호스트를 `0.0.0.0` 대신 `127.0.0.1`로 묶고 `adb forward`로만 통신하게 했으니 보안은 충분하다고 생각했습니다. 같은 Wi-Fi에 붙은 외부 기기에서는 애초에 포트에 접근할 수 없으니까요.
 
-직접 만들어 굴려보니 효과가 뚜렷한 지점과 굳이 과한 지점이 분명하게 갈렸습니다.
+그러다 비슷한 시기에 일본 택시 앱 『GO』의 iOS 팀이 올린 [iOS 앱 내장 MCP 서버 구축기](https://techblog.goinc.jp/entry/2026/12/20/090000)를 읽게 됐습니다. 시뮬레이터 위 iOS 앱 안에 MCP 서버를 넣어 Docker Sandbox 안의 Codex와 Claude Code가 위치 좌표와 API 모킹을 바꾸게 만든 사례인데, 구현 방식은 제 샘플과 꽤 달랐습니다. 외부 라이브러리를 아예 쓰지 않고 Apple의 `NWListener` 위에서 HTTP POST `/mcp`와 JSON-RPC를 직접 파싱했더군요.
 
-**도입 효과가 큰 경우**
-- 로그인·권한 등급·Feature Flag 조합이 많아 특정 화면까지 들어가는 데만 몇십 초씩 걸리는 앱
-- 결제, 주문, 인증 만료처럼 백엔드 장애(`500`, `401`, 타임아웃, 빈 응답) UI를 수시로 확인해야 하는 앱
-- Claude Code, Codex, AGY로 코드를 고치자마자 에뮬레이터에서 곧바로 검증 루프를 돌리고 싶은 팀
+이 글을 읽으면서 제 샘플에도 당장 보강해야겠다고 느낀 안전장치가 있었습니다.
 
-**굳이 넣지 않아도 되는 경우**
-- 화면 수가 적고 상태 조합이 단순해 기존 Compose Preview와 JVM 단위 테스트만으로 충분한 앱
-- CI에서 매 PR마다 돌려야 하는 최종 회귀 테스트 게이트. 에이전트 호출은 탐색과 개발 중 검증에 강하지만, CI 게이트는 비용과 재현성을 생각해 `Espresso`나 `Maestro` YAML 같은 결정론적 테스트로 고정해 두는 편이 낫습니다.
+첫째는 브라우저가 보내는 `Origin` 헤더 차단입니다. `127.0.0.1`로 포트를 묶어두더라도, 개발자 Mac의 웹 브라우저에 열린 페이지가 스크립트로 `http://127.0.0.1:8787/mcp`를 찌르는 경로(DNS Rebinding이나 CSRF)는 남습니다. MCP의 Streamable HTTP 스펙에서도 `localhost` 바인딩과 함께 `Origin` 헤더 검증을 명시하고 있습니다.
 
-Android 16부터 등장한 **Jetpack AppFunctions**와 헷갈릴 수도 있는데, 둘은 목적이 다릅니다. AppFunctions는 프로덕션 앱의 공식 도메인 기능을 OS와 시스템 어시스턴트에 노출하는 계약이고, 여기서 만든 In-App MCP 서버는 개발·QA 단계에서 `debug` 빌드의 인증·네트워크·상태를 마음대로 주무르기 위한 **에이전트용 테스트 백도어**입니다.
+우리는 브라우저가 아니라 CLI 에이전트에서만 호출할 서버이니, GO 팀처럼 `Origin` 헤더가 달린 요청은 아예 거부해버리는 쪽이 깔끔합니다. 샘플 앱의 `McpDebugBridge`에도 Ktor 인터셉터를 바로 추가해봤습니다.
 
-처음에는 "앱 안에 Ktor 서버까지 띄우는 게 조금 거창하지 않나?" 싶었습니다. 막상 붙여보니 `McpDebugBridge.kt`와 `AgentMockInterceptor.kt` 두 파일, 합쳐서 300줄 남짓한 디버그 코드만으로 로그인 우회와 API 장애 시나리오가 전부 자연어 프롬프트 한 줄로 바뀌었습니다. 사내 앱에 이미 디버그 메뉴(Debug Drawer)를 두고 계시다면, 그 액션을 MCP 툴 서너 개로만 노출해도 AI 에이전트와 협업하는 체감 속도가 확 달라질 겁니다.
+```kotlin
+val embedded = embeddedServer(CIO, host = "127.0.0.1", port = port) {
+  intercept(ApplicationCallPipeline.Plugins) {
+    if (call.request.headers[HttpHeaders.Origin] != null) {
+      call.respondText(
+        text = """{"error":"Forbidden","message":"Browser Origin header is rejected by In-App MCP server."}""",
+        contentType = ContentType.Application.Json,
+        status = HttpStatusCode.Forbidden,
+      )
+      finish()
+    }
+  }
+  routing { /* /health, mcpStatelessStreamableHttp("/mcp") */ }
+}
+```
+
+다시 빌드해서 올린 뒤 `curl -H "Origin: https://evil.example"`을 붙여 호출해보니 바로 `403 Forbidden`으로 막히고, 헤더가 없는 일반 에이전트 요청만 통과했습니다.
+
+둘째는 여러 에뮬레이터를 띄웠을 때의 타겟 구분입니다. 앞서 저는 앱 재실행 직후 재연결 없이 바로 쓰려고 Stateless 구성을 택했습니다. 혼자 에뮬레이터 한 대로 개발할 때는 이게 편하지만, 에뮬레이터를 두세 대 띄워두거나 앱이 재시작된 줄 모르고 에이전트가 이전 상태 기준으로 변경 요청을 보내면 엉뚱한 프로세스를 건드릴 수 있습니다.
+
+GO 팀은 상태 조회 툴이 프로세스마다 새로 발급되는 `instance_id`를 내려주고, 설정을 바꾸는 모든 툴이 이 값을 필수로 받아 대조하게 만들었습니다. 저도 샘플 앱의 `/health`와 `app_get_state()`에 프로세스별 `instanceId`(UUID)와 `pid`를 먼저 넣어두었습니다. 평소 단일 기기에서는 Stateless의 편리함을 그대로 쓰고, 멀티 에뮬레이터 실험을 돌릴 때만 `instanceId` 검증을 켜는 식으로 타협하면 꽤 실용적입니다.
+
+실제 서비스 앱에 들어간다면 여기에 두 가지를 더 챙길 만합니다. `ProcessLifecycleOwner`로 앱이 포그라운드에 있을 때만 변경을 허용하고 사람이 디버그 화면을 직접 만지는 중에는 에이전트 수정을 막아 값 충돌을 피하는 것, 그리고 기존 디버그 메뉴(Debug Drawer) 코드를 복사하지 않고 공통 저장소로 빼내 UI와 MCP가 같은 함수를 타게 만드는 것입니다. 이 두 가지만 지켜도 나중에 디버그 코드가 두 벌로 갈라져 고생할 일이 줄어듭니다.
+
+## WebView는 CDP가 있는데 왜 In-App MCP가 더 필요할까?
+
+실무 Android 앱은 네이티브 화면과 `WebView`가 섞여 있는 하이브리드 구조가 많습니다. 그런데 Android `WebView`는 `debug` 빌드에서 `WebView.setWebContentsDebuggingEnabled(true)`만 켜두면 이미 Chrome DevTools Protocol(CDP)을 열 수 있습니다.
+
+```bash
+adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>
+```
+
+이렇게 포트를 이어서 `chrome-devtools-mcp`나 Playwright를 붙이면 웹뷰 안의 DOM과 CSS를 읽고, 웹 버튼을 누르고, 콘솔 에러나 웹 내부 `fetch` 요청까지 다 볼 수 있죠.
+
+그렇다면 하이브리드 앱에서는 CDP만 쓰면 충분할까요?
+
+막상 따져보면 CDP는 웹뷰 엔진 안쪽까지만 볼 수 있다는 한계가 뚜렷합니다. 하이브리드 앱에서 유독 재현하기 까다로운 버그는 대개 웹과 네이티브가 맞물리는 경계에서 터집니다.
+
+가장 먼저 부딪히는 건 재빌드할 때마다 바뀌는 PID입니다. 앱을 다시 깔거나 재시작하면 `webview_devtools_remote_<pid>`의 숫자가 매번 바뀌어서 `/proc/net/unix`를 다시 뒤져야 합니다. 앞서 `app_get_state()`에 넣어둔 `pid`에 현재 마운트된 WebView의 URL과 소켓 이름을 함께 내려주는 툴 하나만 보태도, 에이전트가 알아서 새 소켓으로 `adb forward`를 갱신하고 CDP를 바로 연결할 수 있습니다.
+
+더 큰 사각지대는 `@JavascriptInterface`나 `WebMessagePort`로 연결된 네이티브 브릿지입니다. 웹 화면에서 `window.AndroidBridge.requestPayment()`나 생체인증, 카메라, 위치 권한 브릿지를 호출하는 순간 실행 흐름은 Kotlin 코드로 넘어갑니다. CDP는 그 너머에서 무슨 일이 벌어지는지 보지 못하고 반환값을 조작할 수도 없습니다. 이 브릿지 계층을 In-App MCP로 감싸서 특정 브릿지 메서드의 모킹 응답(결제 취소, 생체인증 실패, 권한 거부 등)을 주입하고 오간 메시지 로그를 조회하게 만들면 실기기를 손으로 조작하지 않아도 엣지케이스를 쉽게 재현할 수 있습니다.
+
+인증 동기화도 마찬가지입니다. 네이티브 쪽 로그인 토큰만 주입해놓고 `CookieManager` 쿠키나 `loadUrl(url, additionalHttpHeaders)`로 넘기는 커스텀 헤더를 맞추지 않으면, 웹뷰에 들어가자마자 웹 로그인 페이지로 다시 튕깁니다. `auth_auto_login`이 네이티브 세션과 `CookieManager` 쿠키를 한 번에 세팅해주고, 필요하면 로컬 프론트 서버(`http://10.0.2.2:3000`)나 스테이징 URL을 바로 열게 해주는 편이 훨씬 매끄럽습니다. 앱이 `WebViewClient.shouldInterceptRequest()`에서 요청을 직접 가로채 캐싱이나 인증을 처리하는 구조라면, 그 네이티브 인터셉트 지점에도 모킹 규칙을 함께 걸어줄 수 있고요.
+
+샘플 앱에 반영한 `pid` 노출을 바탕으로 하이브리드 앱에서 세 도구의 역할을 나누면 다음과 같은 그림이 됩니다.
+
+```text
+[AI Agent - Codex / Claude Code / AGY]
+   ├── In-App MCP (127.0.0.1:8787/mcp)
+   │      ├── auth_auto_login + CookieManager 쿠키 동기화
+   │      ├── OkHttp 및 shouldInterceptRequest 모킹
+   │      ├── @JavascriptInterface 브릿지 응답 모킹과 호출 로그 조회
+   │      └── 현재 pid, webview_devtools_remote_<pid>, 로드된 URL 반환
+   │
+   ├── WebView CDP (chrome-devtools-mcp -> 127.0.0.1:9222)
+   │      └── 웹뷰 DOM/CSS 검사, JS 콘솔 에러 확인, 웹 UI 조작
+   │
+   └── 외부 Native UI 도구 (android CLI / mobile-mcp)
+          └── 네이티브 화면 터치, 시스템 권한 팝업 처리, 화면 캡처와 녹화
+```
+
+CDP는 웹뷰 안쪽을, In-App MCP는 네이티브 상태와 웹 브릿지를, 외부 UI 도구는 OS 화면 바깥을 각각 맡는 셈입니다. 서로 잘하는 영역만 맡기면 억지로 한 도구로 다 해결하려 할 때보다 훨씬 덜 꼬입니다.
+
+## 모든 프로젝트에 넣어야 할까?
+
+직접 만들어 돌려보니 효과가 확실한 앱과 굳이 넣을 필요 없는 경우가 꽤 선명하게 나뉘었습니다.
+
+화면 수가 적고 상태가 단순한 앱이라면 기존의 Compose Preview와 JVM 단위 테스트만으로도 충분합니다. PR마다 자동으로 도는 CI 회귀 테스트 게이트 역시 LLM 에이전트에게 맡기기보다 `Espresso`나 `Maestro` 시나리오처럼 매번 똑같이 도는 결정론적 테스트로 고정해두는 편이 비용이나 재현성 면에서 낫습니다.
+
+반대로 다음과 같은 앱에서는 체감이 꽤 큽니다.
+
+- 계정 등급, 권한, Feature Flag 조합이 많아서 원하는 화면 하나 들어가려면 매번 몇십 초씩 세팅해야 하는 앱
+- 결제 실패, 주문 조회 500 에러, 401 세션 만료, 느린 네트워크처럼 서버가 알아서 만들어주지 않는 상황을 자주 확인해야 하는 앱
+- 웹뷰와 네이티브 브릿지가 얽혀 있어 프론트 변경과 네이티브 콜백을 한 자리에서 같이 맞춰봐야 하는 하이브리드 앱
+
+간혹 Android 16부터 들어온 Jetpack AppFunctions와 역할이 겹치는지 헷갈릴 수 있는데, 지향점이 다릅니다. AppFunctions는 정식 출시된 앱의 기능을 OS나 시스템 어시스턴트에 노출하기 위한 프로덕션 계약이고, 여기서 다룬 In-App MCP는 개발과 QA 단계에서 `debug` 빌드의 내부 상태를 빠르게 주무르기 위한 개발용 도구입니다.
+
+처음 시작할 때는 "테스트 좀 편하게 하자고 앱 안에 Ktor 서버까지 띄우는 게 너무 거창한가?" 싶었습니다. 막상 붙여보니 `McpDebugBridge.kt`와 `AgentMockInterceptor.kt` 두 파일, 다 합쳐 300줄 남짓한 디버그 코드만으로 로그인 우회와 에러 재현이 프롬프트 한 줄로 끝났습니다.
+
+이미 프로젝트에 사내 디버그 메뉴가 만들어져 있다면 새로 다 짤 필요도 없습니다. 평소 손으로 제일 자주 누르던 디버그 기능 두세 개만 골라 MCP 툴로 연결해보세요. 에이전트에게 화면 수정을 맡긴 뒤 검증까지 이어지는 속도가 확 달라지는 걸 바로 느끼실 겁니다.
+
+## 참고 자료
+
+- [GO Tech Blog: iOSアプリにMCPサーバーを組み込み、AIエージェントからデバッグ機能を操作する](https://techblog.goinc.jp/entry/2026/12/20/090000)
+- [Model Context Protocol: Transports (Streamable HTTP)](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
+- [Model Context Protocol: Official Kotlin SDK](https://github.com/modelcontextprotocol/kotlin-sdk)
+- [Chrome for Developers: Remote debugging WebViews](https://developer.chrome.com/docs/devtools/remote-debugging/webviews/)
