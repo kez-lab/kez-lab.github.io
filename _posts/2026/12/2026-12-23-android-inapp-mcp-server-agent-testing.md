@@ -29,7 +29,7 @@ tags:
 
 반대로 생각해보면 어떨까요? 에이전트가 앱 바깥에서 화면만 두드리는 대신, Android `debug` 빌드 안에 작은 MCP 서버를 띄워 자동로그인이나 API 모킹, Feature Flag 변경 같은 내부 기능을 직접 툴로 열어주는 것입니다.
 
-오늘은 Jetpack Compose 샘플 앱(`ShopMcpSample`)의 `debug` 소스셋에 Ktor CIO와 공식 Kotlin MCP SDK로 In-App MCP 서버를 심고, 실제 에뮬레이터에서 에이전트로 테스트를 돌려본 과정을 설명해보겠습니다.
+오늘은 Jetpack Compose 샘플 앱([android-inapp-mcp-sample](https://github.com/kez-lab/android-inapp-mcp-sample))의 `debug` 소스셋에 Ktor CIO와 공식 Kotlin MCP SDK로 In-App MCP 서버를 심고, 실제 에뮬레이터에서 에이전트로 테스트를 돌려본 과정을 설명해보겠습니다.
 
 ## 외부 UI 자동화만으로는 왜 번거로울까?
 
@@ -388,6 +388,7 @@ CDP는 웹뷰 안쪽을, In-App MCP는 네이티브 상태와 웹 브릿지를, 
 
 ## 참고 자료
 
+- [샘플 프로젝트 GitHub 저장소: kez-lab/android-inapp-mcp-sample](https://github.com/kez-lab/android-inapp-mcp-sample)
 - [GO Tech Blog: iOSアプリにMCPサーバーを組み込み、AIエージェントからデバッグ機能を操作する](https://techblog.goinc.jp/entry/2026/12/20/090000)
 - [Model Context Protocol: Transports (Streamable HTTP)](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
 - [Model Context Protocol: Official Kotlin SDK](https://github.com/modelcontextprotocol/kotlin-sdk)
