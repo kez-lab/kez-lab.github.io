@@ -1,7 +1,7 @@
 # Explicit display names. Original post titles and URLs are unchanged.
 {
   "[Kotlin] Kotlin In Action 2판 5장 람다를 사용한 프로그래밍": {
-    "title": "Kotlin In Action 2판 5장 람다를 사용한 프로그래밍",
+    "title": "Kotlin in Action 2판 5장 람다 프로그래밍",
     "heading": "Kotlin In Action 2판 5장 람다를 사용한 프로그래밍",
     "topic": "Kotlin"
   },
@@ -16,17 +16,17 @@
     "topic": "Kotlin"
   },
   "[Kotlin] Kotlin in Action 2판 8장 기본 타입, 컬렉션, 배열": {
-    "title": "Kotlin in Action 2판 8장 기본 타입, 컬렉션, 배열",
+    "title": "Kotlin in Action 2판 8장 기본 타입과 배열",
     "heading": "Kotlin in Action 2판 8장 기본 타입, 컬렉션, 배열",
     "topic": "Kotlin"
   },
   "[Kotlin] Kotlin in Action 2판 9장 연산자 오버로딩과 다른 관례": {
-    "title": "Kotlin in Action 2판 9장 연산자 오버로딩과 다른 관례",
+    "title": "Kotlin in Action 2판 9장 연산자 오버로딩",
     "heading": "Kotlin in Action 2판 9장 연산자 오버로딩과 다른 관례",
     "topic": "Kotlin"
   },
   "[Kotlin] Kotlin in Action 2판 10장 고차 함수 람다를 파라미터와 반환값으로 사용": {
-    "title": "Kotlin in Action 2판 10장 고차 함수 람다를 파라미터와 반환값으로 사용",
+    "title": "Kotlin in Action 2판 10장 고차 함수와 람다",
     "heading": "Kotlin in Action 2판 10장 고차 함수 람다를 파라미터와 반환값으로 사용",
     "topic": "Kotlin"
   },
@@ -46,12 +46,12 @@
     "topic": "Kotlin"
   },
   "[Kotlin] Kotlin in Action 2판 14장 코루틴과 플로우를 활용한 동시성 프로그래밍 Part 1": {
-    "title": "Kotlin in Action 2판 14장 코루틴과 플로우를 활용한 동시성 프로그래밍 Part 1",
+    "title": "Kotlin in Action 14장 코루틴 동시성 Part 1",
     "heading": "Kotlin in Action 2판 14장 코루틴과 플로우를 활용한 동시성 프로그래밍 Part 1",
     "topic": "Kotlin"
   },
   "[Kotlin] Kotlin in Action 2판 14장 코루틴과 플로우를 활용한 동시성 프로그래밍 Part 2": {
-    "title": "Kotlin in Action 2판 14장 코루틴과 플로우를 활용한 동시성 프로그래밍 Part 2",
+    "title": "Kotlin in Action 14장 코루틴 동시성 Part 2",
     "heading": "Kotlin in Action 2판 14장 코루틴과 플로우를 활용한 동시성 프로그래밍 Part 2",
     "topic": "Kotlin"
   },
@@ -61,7 +61,7 @@
     "topic": "Kotlin"
   },
   "[Kotlin/Ktor] Ktor 서버를 AWS Elastic Beanstalk을 활용하여 배포하는 방법": {
-    "title": "Ktor 서버를 AWS Elastic Beanstalk을 활용하여 배포하는 방법",
+    "title": "Ktor 서버 AWS Elastic Beanstalk 배포",
     "heading": "Ktor 서버를 AWS Elastic Beanstalk을 활용하여 배포하는 방법",
     "topic": "Kotlin · Ktor"
   },
@@ -71,7 +71,7 @@
     "topic": "Kotlin"
   },
   "[Kotlin] Kotlin in Action 2판 17장 Flow Operator": {
-    "title": "Kotlin in Action 2판 17장 Flow Operator",
+    "title": "Kotlin in Action 17장 Flow Operator",
     "heading": "Kotlin in Action 2판 17장 Flow Operator",
     "topic": "Kotlin"
   },
@@ -101,7 +101,7 @@
     "topic": "Software Engineering"
   },
   "[Kotlin/KMP] KMP Build Error: Resolving 'No such module SharedUI'": {
-    "title": "KMP Build Error: Resolving 'No such module SharedUI'",
+    "title": "KMP 'No such module SharedUI' 해결",
     "heading": "KMP Build Error: Resolving 'No such module SharedUI'",
     "topic": "Kotlin · KMP"
   },
@@ -126,7 +126,7 @@
     "topic": "Android · WebView"
   },
   "[Android/Compose] ComposeEffect와 NavigationEffect로 One-off UI Effect 다루기": {
-    "title": "ComposeEffect로 One-off UI Effect 다루기",
+    "title": "ComposeEffect로 One-off Effect 다루기",
     "heading": "ComposeEffect와 NavigationEffect로 One-off UI Effect 다루기",
     "topic": "Android · Compose"
   },
@@ -153,7 +153,7 @@
     "description": "AI에게 같은 작업을 다시 설명하는 비용을 줄이기 위한 규격화와 맥락 저장 방법을 정리합니다."
   },
   "[Android/Compose] Compose에서 SingleLiveEvent를 사용하며 겪은 두 가지 문제": {
-    "title": "Compose에서 SingleLiveEvent를 사용하며 겪은 두 가지 문제",
+    "title": "Compose SingleLiveEvent 두 가지 문제",
     "heading": "Compose에서 SingleLiveEvent를 사용하며 겪은 두 가지 문제",
     "topic": "Android · Compose",
     "description": "완료된 CoroutineScope 참조와 observer 중복 등록. Compose와 LiveData를 함께 쓸 때 막혔던 원인을 살펴봅니다."
@@ -163,5 +163,45 @@
     "heading": "Afsm을 만든 이유? ViewModel에 흩어진 화면 흐름을 상태 머신으로 관리해보자",
     "topic": "Android · Kotlin",
     "description": "State, Event, Command로 Draft 저장 흐름을 나누고 ViewModel과 연결합니다."
+  },
+  "[AI/Android/Compose] Compose UI를 데이터로 규격화하기: AI와 네이티브 렌더러 사이의 계약": {
+    "title": "Compose UI 데이터 규격화와 네이티브 렌더러",
+    "heading": "Compose UI를 데이터로 규격화하기: AI와 네이티브 렌더러 사이의 계약",
+    "topic": "AI · Compose"
+  },
+  "[Android/Kotlin] Flow 심화: buffer, conflate, collectLatest는 무엇이 다를까": {
+    "title": "Flow buffer·conflate·collectLatest",
+    "heading": "Flow 심화: buffer, conflate, collectLatest는 무엇이 다를까",
+    "topic": "Android · Kotlin"
+  },
+  "[Android/Kotlin] Plugin 패턴으로 기능 확장하기: Contract와 Registry 설계": {
+    "title": "Plugin 패턴: Contract와 Registry 설계",
+    "heading": "Plugin 패턴으로 기능 확장하기: Contract와 Registry 설계",
+    "topic": "Android · Kotlin"
+  },
+  "[AI/Android] 한국어 온디바이스 퀴즈 생성기 만들기: 데이터셋부터 Android SDK까지": {
+    "title": "한국어 온디바이스 퀴즈 생성기와 Android SDK",
+    "heading": "한국어 온디바이스 퀴즈 생성기 만들기: 데이터셋부터 Android SDK까지",
+    "topic": "AI · Android"
+  },
+  "ViewModel 단발 이벤트 처리: SingleLiveEvent, Channel, UI 상태 비교": {
+    "title": "ViewModel 단발 이벤트: Channel과 상태 비교",
+    "heading": "ViewModel 단발 이벤트 처리: SingleLiveEvent, Channel, UI 상태 비교",
+    "topic": "Android · Kotlin"
+  },
+  "[Android/Compose] Navigation에서 WebView 상태 유지하기 (WebContent)": {
+    "title": "Compose Navigation WebView 상태 유지",
+    "heading": "Navigation에서 WebView 상태 유지하기 (WebContent)",
+    "topic": "Android · Compose"
+  },
+  "[Android] apksim으로 멀티 에이전트 병렬 UI 테스트 돌려보기: Android Emulator와 속도·메모리 비교": {
+    "title": "apksim 멀티 에이전트 병렬 UI 테스트 벤치마크",
+    "heading": "apksim으로 멀티 에이전트 병렬 UI 테스트 돌려보기: Android Emulator와 속도·메모리 비교",
+    "topic": "Android · Testing"
+  },
+  "[Android] 앱 안에 MCP 서버를 띄워 AI 에이전트로 자동로그인과 API 모킹 테스트하기": {
+    "title": "Android In-App MCP 서버로 AI 자동화 테스트",
+    "heading": "앱 안에 MCP 서버를 띄워 AI 에이전트로 자동로그인과 API 모킹 테스트하기",
+    "topic": "Android · AI Agent"
   }
 }

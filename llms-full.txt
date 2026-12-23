@@ -1,0 +1,29 @@
+---
+layout: null
+permalink: /llms-full.txt
+sitemap: false
+---
+# {{ site.title }} — Full Structured Index for AI Retrieval
+
+> {{ site.description | strip_html | normalize_whitespace | strip }}
+
+- Site URL: {{ '/' | absolute_url }}
+- Author: KEZ (Android Developer) — {{ '/about/' | absolute_url }}
+- GitHub: https://github.com/kez-lab
+- Concise Index: {{ '/llms.txt' | absolute_url }}
+- Total Published Posts: {{ site.posts | size }}
+
+---
+{% for post in site.posts %}{% assign presentation = site.data.post_display[post.title] %}{% assign clean_heading = post.heading_title | default: presentation.heading | default: post.title %}
+## {{ clean_heading }}
+
+- URL: {{ post.url | absolute_url }}
+- Published: {{ post.date | date: '%Y-%m-%d' }}
+- Updated: {{ post.last_modified_at | default: post.date | date: '%Y-%m-%d' }}
+- Categories: {{ post.categories | join: ', ' }}
+- Tags: {{ post.tags | join: ', ' }}
+- Summary: {{ post.description | strip_html | normalize_whitespace | strip }}
+{% assign h2_parts = post.content | split: '<h2' %}{% if h2_parts.size > 1 %}- Sections:{% for part in h2_parts offset:1 %}{% assign h2_inner = part | split: '</h2>' | first | split: '>' %}{% assign h2_text = part | split: '</h2>' | first %}{% assign h2_after_open = h2_text | slice: 1, h2_text.size %}{% assign heading_clean = h2_text | prepend: '<h2' | append: '</h2>' | strip_html | normalize_whitespace | strip %}{% if heading_clean != '' %}
+  - {{ heading_clean }}{% endif %}{% endfor %}
+{% endif %}
+{% endfor %}

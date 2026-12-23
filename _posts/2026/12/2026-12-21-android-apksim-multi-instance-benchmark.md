@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[Android] apksim으로 멀티 에이전트 병렬 UI 테스트 돌려보기: Android Emulator와 속도·메모리 비교"
-description: "Android CLI의 실험 기능 apksim(내부명 droidsim)으로 Compose 앱 ShopEasy의 8개 UI 플로우를 4대 병렬 실행하고, Android Emulator와 속도·메모리·용량 차이를 직접 측정한 기록입니다."
+description: "Android CLI apksim(droidsim)으로 Compose 앱 8개 UI 플로우를 4대 병렬 실행해 Android Emulator와 속도·메모리·용량 차이를 직접 측정한 기록입니다."
 date: 2026-12-21T22:55:00+09:00
 categories:
   - Android

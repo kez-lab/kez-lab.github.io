@@ -22,12 +22,12 @@ tags:
 
 예를 들어 아래 예시와 같이 목록에 새 요소가 하단에 추가될 때는 컴포저블의 위치가 변경되지 않기 때문에 Column내의 1,2 번의 MovieOverview 가 유지되는 것을 볼 수 있습니다.
 
-<img src="/assets/img/11/2025-11-12-lifecycle-newelement-bottom-all-recompose.png" alt="Recomposition when new element added to bottom" width="600"/>
+<img src="/assets/img/11/2025-11-12-lifecycle-newelement-bottom-all-recompose.png" alt="Recomposition when new element added to bottom" width="600" height="197"/>
 
 
 하지만 상단에 새로운 요소가 추가된다면 컴포저블의 위치가 전부 변경되기 때문에 컴포지션 내 MoviesScreen의 MovieOverview 컴포저블은 재사용할 수 없으며 모든 SideEffect 또한 다시 시작되게 되는 것이죠.
 
-<img src="/assets/img/11/2025-11-12-lifecycle-newelement-top-all-recompose.png" alt="Recomposition when new element added to top" width="600"/>
+<img src="/assets/img/11/2025-11-12-lifecycle-newelement-top-all-recompose.png" alt="Recomposition when new element added to top" width="600" height="194"/>
 
 사진속에서 MovieOverview의 색상이 다르면 컴포저블이 재구성되었음을 의미합니다.
 

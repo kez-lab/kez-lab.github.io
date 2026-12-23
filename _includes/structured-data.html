@@ -1,0 +1,247 @@
+{%- assign site_url = '/' | absolute_url -%}
+{%- assign org_id = site_url | append: '#organization' -%}
+{%- assign person_id = site_url | append: '#person' -%}
+{%- assign website_id = site_url | append: '#website' -%}
+{%- assign logo_url = site.logo | default: site.avatar | absolute_url -%}
+{%- assign about_url = '/about/' | absolute_url -%}
+{%- assign canonical = include.canonical -%}
+{%- assign page_title = include.title -%}
+{%- assign page_desc = include.description -%}
+{%- assign page_image = include.image -%}
+{%- assign site_desc = site.description | strip_html | normalize_whitespace | strip -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": {{ org_id | jsonify }},
+      "name": {{ site.title | jsonify }},
+      "url": {{ site_url | jsonify }},
+      "logo": {
+        "@type": "ImageObject",
+        "url": {{ logo_url | jsonify }},
+        "width": 1254,
+        "height": 1254
+      },
+      "sameAs": [
+        "https://github.com/kez-lab"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": {{ person_id | jsonify }},
+      "name": {{ site.social.name | default: "KEZ" | jsonify }},
+      "alternateName": "Kez",
+      "url": {{ about_url | jsonify }},
+      "jobTitle": "Android Developer",
+      "description": "Android, Jetpack Compose, Kotlin과 AI 에이전트 개발 워크플로를 연구하고 기록하는 개발자입니다.",
+      "image": {{ logo_url | jsonify }},
+      "knowsAbout": [
+        "Android",
+        "Kotlin",
+        "Jetpack Compose",
+        "Kotlin Coroutines",
+        "Kotlin Flow",
+        "Server-Driven UI",
+        "Android Architecture",
+        "AI Agent Workflow"
+      ],
+      "sameAs": [
+        "https://github.com/kez-lab",
+        "https://github.com/kez-lab/Afsm",
+        "https://github.com/kez-lab/Remote-Compose",
+        "https://github.com/kez-lab/Compose-DateTimePicker",
+        "https://github.com/kez-lab/android-custom-skills"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": {{ website_id | jsonify }},
+      "url": {{ site_url | jsonify }},
+      "name": {{ site.title | jsonify }},
+      "description": {{ site_desc | jsonify }},
+      "inLanguage": "ko-KR",
+      "author": { "@id": {{ person_id | jsonify }} },
+      "publisher": { "@id": {{ org_id | jsonify }} }
+    }
+    {%- if page.layout == 'home' -%}
+    ,
+    {
+      "@type": "Blog",
+      "@id": {{ site_url | append: '#blog' | jsonify }},
+      "url": {{ canonical | jsonify }},
+      "name": {{ page_title | jsonify }},
+      "description": {{ page_desc | jsonify }},
+      "inLanguage": "ko-KR",
+      "author": { "@id": {{ person_id | jsonify }} },
+      "publisher": { "@id": {{ org_id | jsonify }} },
+      "isPartOf": { "@id": {{ website_id | jsonify }} }
+    }
+    {%- elsif page.layout == 'post' -%}
+      {%- assign post_presentation = site.data.post_display[page.title] -%}
+      {%- assign full_headline = page.heading_title | default: post_presentation.heading | default: page.title -%}
+      {%- assign primary_category = page.categories | first -%}
+      {%- assign word_count = content | strip_html | number_of_words -%}
+    ,
+    {
+      "@type": "BlogPosting",
+      "@id": {{ canonical | append: '#article' | jsonify }},
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": {{ canonical | jsonify }}
+      },
+      "url": {{ canonical | jsonify }},
+      "headline": {{ full_headline | jsonify }},
+      {%- if full_headline != page_title %}
+      "alternativeHeadline": {{ page_title | jsonify }},
+      {%- endif %}
+      "description": {{ page_desc | jsonify }},
+      {%- if page_image != '' %}
+      "image": {{ page_image | jsonify }},
+      {%- endif %}
+      "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+      "dateModified": {{ page.last_modified_at | default: page.date | date_to_xmlschema | jsonify }},
+      "inLanguage": "ko-KR",
+      "wordCount": {{ word_count }},
+      {%- if primary_category %}
+      "articleSection": {{ primary_category | jsonify }},
+      {%- endif %}
+      {%- if page.tags.size > 0 %}
+      "keywords": {{ page.tags | join: ', ' | jsonify }},
+      {%- endif %}
+      "author": { "@id": {{ person_id | jsonify }} },
+      "publisher": { "@id": {{ org_id | jsonify }} },
+      "isPartOf": { "@id": {{ website_id | jsonify }} }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": {{ canonical | append: '#breadcrumb' | jsonify }},
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": {{ site_url | jsonify }}
+        }
+        {%- if primary_category -%}
+          {%- capture category_path -%}/categories/{{ primary_category | slugify | url_encode }}/{%- endcapture -%}
+          {%- assign category_abs_url = category_path | absolute_url -%}
+        ,
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": {{ primary_category | jsonify }},
+          "item": {{ category_abs_url | jsonify }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": {{ page_title | jsonify }},
+          "item": {{ canonical | jsonify }}
+        }
+        {%- else -%}
+        ,
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": {{ page_title | jsonify }},
+          "item": {{ canonical | jsonify }}
+        }
+        {%- endif -%}
+      ]
+    }
+    {%- elsif page.url == '/about/' -%}
+    ,
+    {
+      "@type": "ProfilePage",
+      "@id": {{ canonical | append: '#webpage' | jsonify }},
+      "url": {{ canonical | jsonify }},
+      "name": {{ page_title | jsonify }},
+      "description": {{ page_desc | jsonify }},
+      "inLanguage": "ko-KR",
+      "isPartOf": { "@id": {{ website_id | jsonify }} },
+      "mainEntity": { "@id": {{ person_id | jsonify }} }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": {{ canonical | append: '#breadcrumb' | jsonify }},
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": {{ site_url | jsonify }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "About",
+          "item": {{ canonical | jsonify }}
+        }
+      ]
+    }
+    {%- elsif page.layout == 'category' or page.layout == 'tag' or page.layout == 'archives' or page.layout == 'categories' or page.layout == 'tags' -%}
+    ,
+    {
+      "@type": "CollectionPage",
+      "@id": {{ canonical | append: '#webpage' | jsonify }},
+      "url": {{ canonical | jsonify }},
+      "name": {{ page_title | jsonify }},
+      "description": {{ page_desc | jsonify }},
+      "inLanguage": "ko-KR",
+      "isPartOf": { "@id": {{ website_id | jsonify }} }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": {{ canonical | append: '#breadcrumb' | jsonify }},
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": {{ site_url | jsonify }}
+        }
+        {%- if page.layout == 'category' -%}
+        ,
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "카테고리",
+          "item": {{ '/categories/' | absolute_url | jsonify }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": {{ page.title | jsonify }},
+          "item": {{ canonical | jsonify }}
+        }
+        {%- elsif page.layout == 'tag' -%}
+        ,
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "태그",
+          "item": {{ '/tags/' | absolute_url | jsonify }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": {{ page.title | jsonify }},
+          "item": {{ canonical | jsonify }}
+        }
+        {%- else -%}
+        ,
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": {{ page_title | jsonify }},
+          "item": {{ canonical | jsonify }}
+        }
+        {%- endif -%}
+      ]
+    }
+    {%- endif -%}
+  ]
+}
+</script>

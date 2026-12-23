@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[Android] 앱 안에 MCP 서버를 띄워 AI 에이전트로 자동로그인과 API 모킹 테스트하기"
-description: "Android debug 빌드에 Ktor CIO와 Kotlin MCP SDK로 In-App MCP 서버를 넣고, Codex·Claude Code·AGY에서 자동로그인과 OkHttp API 모킹, 보안 가드, WebView CDP 연동까지 확인한 기록입니다."
+description: "Android debug 빌드에 Ktor CIO와 Kotlin MCP SDK로 In-App MCP 서버를 넣고, AI 에이전트 자동로그인·OkHttp 모킹·WebView CDP 연동까지 확인한 기록입니다."
 date: 2026-12-23T20:35:00+09:00
 categories:
   - Android

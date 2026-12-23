@@ -1,0 +1,39 @@
+---
+layout: null
+permalink: /llms.txt
+sitemap: false
+---
+# {{ site.title }}
+
+> {{ site.description | strip_html | normalize_whitespace | strip }}
+
+Kez Lab is a Korean technical engineering blog written by Android developer KEZ (`https://kez-lab.org`). Articles document real engineering problems, implementation trade-offs, benchmarks, and architectural decisions across Android, Jetpack Compose, Kotlin, Coroutines/Flow, Server-Driven UI, and AI-assisted mobile development workflows.
+
+- Author: KEZ (Android Developer) — {{ '/about/' | absolute_url }}
+- GitHub: https://github.com/kez-lab
+- Primary Language: Korean (`ko-KR`)
+- Full Structured Digest: {{ '/llms-full.txt' | absolute_url }}
+- Atom Feed: {{ '/feed.xml' | absolute_url }}
+- Sitemap: {{ '/sitemap.xml' | absolute_url }}
+
+## Core Pages
+
+- [Home]({{ '/' | absolute_url }}): Latest Android, Kotlin, Jetpack Compose, and AI engineering posts.
+- [About]({{ '/about/' | absolute_url }}): Author profile, engineering focus areas, and open-source projects.
+- [Categories]({{ '/categories/' | absolute_url }}): Articles grouped by topic (Android, Compose, Kotlin, KMP, Backend, Software Engineering).
+- [Archives]({{ '/archives/' | absolute_url }}): Complete chronological archive of all published posts.
+
+## Open-Source Projects
+
+- [Compose-DateTimePicker](https://github.com/kez-lab/Compose-DateTimePicker): Compose Multiplatform date and time picker library.
+- [Afsm](https://github.com/kez-lab/Afsm): Android state machine library for managing complex ViewModel UI flows.
+- [Remote-Compose](https://github.com/kez-lab/Remote-Compose): AndroidX Remote Compose and Server-Driven UI (SDUI) proof-of-concept and notes.
+- [android-custom-skills](https://github.com/kez-lab/android-custom-skills): Agent skills for recurring Android development and verification workflows.
+
+## Published Articles ({{ site.posts | size }} posts)
+{% assign sorted_categories = site.categories | sort %}
+{% for category in sorted_categories %}
+### {{ category[0] }}
+{% for post in category[1] %}{% assign presentation = site.data.post_display[post.title] %}{% assign clean_title = post.display_title | default: presentation.heading | default: post.title %}
+- [{{ clean_title }}]({{ post.url | absolute_url }}): {{ post.description | strip_html | normalize_whitespace | strip }} ({{ post.date | date: '%Y-%m-%d' }}){% endfor %}
+{% endfor %}

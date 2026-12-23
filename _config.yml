@@ -25,6 +25,8 @@ description: >- # used by seo meta and the atom feed
 # E.g. 'https://username.github.io', note that it does not end with a '/'.
 url: "https://kez-lab.org"
 
+logo: "/assets/img/brand/favicon-master.png"
+
 github:
   username: kez-lab # change to your GitHub username
 
@@ -43,6 +45,7 @@ social:
 # Site Verification Settings
 webmaster_verifications:
   google: # fill in your Google verification code
+  naver: # fill in your Naver Search Advisor verification code
   bing: # fill in your Bing verification code
   alexa: # fill in your Alexa verification code
   yandex: # fill in your Yandex verification code
@@ -173,6 +176,7 @@ defaults:
       type: posts
     values:
       layout: post
+      author: kez
       comments: true # Enable comments in posts.
       toc: true # Display TOC column in posts.
       # DO NOT modify the following parameter unless you are confident enough
@@ -188,6 +192,10 @@ defaults:
     values:
       layout: page
       permalink: /:title/
+  - scope:
+      path: "google608a4185d53f7b4b.html"
+    values:
+      sitemap: false
 
 sass:
   style: compressed
@@ -206,6 +214,8 @@ exclude:
   - "*.gemspec"
   - docs
   - tools
+  - AGENTS.md
+  - frontmatter.json
   - README.md
   - LICENSE
   - purgecss.js

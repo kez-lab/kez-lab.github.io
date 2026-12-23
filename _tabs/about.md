@@ -2,6 +2,8 @@
 # the default layout is 'page'
 icon: fas fa-info-circle
 order: 4
+seo_title: "About — Android 개발자 Kez 소개"
+description: "Android·Jetpack Compose·Kotlin과 AI 에이전트 개발 워크플로를 연구하고 기록하는 개발자 Kez의 소개와 오픈소스 프로젝트 모음입니다."
 ---
 
 ## Android Developer, Kez

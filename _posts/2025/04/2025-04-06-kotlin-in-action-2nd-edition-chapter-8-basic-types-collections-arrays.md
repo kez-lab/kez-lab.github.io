@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[Kotlin] Kotlin in Action 2판 8장 기본 타입, 컬렉션, 배열"
-description: "Kotlin의 기본 타입 시스템: 원시 타입, 컬렉션의 가변성과 불변성, 배열 처리"
+description: "Kotlin의 원시 타입과 래퍼 변환, 널 가능 기본 타입, 읽기 전용·가변 컬렉션 설계, 그리고 배열 처리 방식을 Kotlin in Action 2판 8장 기준으로 정리합니다."
 date: 2025-04-06 12:00:00 +0900
 categories:
     - Kotlin

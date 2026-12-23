@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[Android/Compose] Compose에서 SingleLiveEvent를 사용하며 겪은 두 가지 문제"
-description: "LaunchedEffect 안에서 LiveData를 observe할 때 완료된 CoroutineScope를 참조하는 문제와 조건부 composition의 observer 중복 등록, Google SingleLiveEvent wrapper 때문에 해제가 실패하는 이유를 살펴본다"
+description: "Compose LaunchedEffect에서 LiveData를 observe할 때 발생하는 완료된 CoroutineScope 참조, observer 중복 등록, SingleLiveEvent 해제 실패 원인을 살펴봅니다."
 date: 2026-08-14T10:00:00+09:00
 categories:
   - Android

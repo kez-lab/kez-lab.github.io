@@ -70,7 +70,7 @@ refactor: true
       {% if post.image %}
         {% assign entry_image = post.image.path | default: post.image %}
         <a class="entry-image" href="{{ post.url | relative_url }}" aria-label="{{ post.title | escape }}">
-          <img src="{% include media-url.html src=entry_image subpath=post.media_subpath %}" alt="{{ post.image.alt | default: post.title | escape }}">
+          <img src="{% include media-url.html src=entry_image subpath=post.media_subpath %}" alt="{{ post.image.alt | default: post.title | escape }}" width="1200" height="630">
         </a>
       {% endif %}
     </article>
