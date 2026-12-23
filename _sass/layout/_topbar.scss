@@ -39,8 +39,10 @@
       display: none;
     }
 
-    @include bp.between(bp.get(lg), calc(#{bp.get(xl)} - 1px)) {
-      width: 65%;
+    @include bp.lg {
+      flex: 1;
+      min-width: 0;
+      margin-right: 1rem;
       overflow: hidden;
       text-overflow: ellipsis;
       word-break: keep-all;

@@ -65,11 +65,15 @@ function setCodeClipboard() {
   }
 
   clipboardList.forEach((button) => {
+    if (!button.getAttribute('aria-label')) {
+      button.setAttribute('aria-label', '코드 복사');
+    }
     new Tooltip(button, { placement: 'left' });
     button.addEventListener('click', async () => {
       if (isLocked(button)) return;
-      const block = button.parentElement.nextElementSibling;
-      const code = block.querySelector('.rouge-code') || block.querySelector('code');
+      const header = button.closest('.code-header');
+      const block = header?.nextElementSibling;
+      const code = block?.querySelector('.rouge-code') || block?.querySelector('code');
       if (!code) return;
       try {
         await navigator.clipboard.writeText(code.textContent);

@@ -23,14 +23,14 @@ search:
   no_results: 검색 결과가 없습니다.
 
 panel:
-  lastmod: 최근 업데이트
+  lastmod: 최근 글
   trending_tags: 많이 다룬 주제
   toc: 이 글의 목차
 
 copyright:
   # Shown at the bottom of the post
   license:
-    template: 이 기사는 저작권자의 :LICENSE_NAME 라이센스를 따릅니다.
+    template: 이 글은 저작권자의 :LICENSE_NAME 라이선스를 따릅니다.
     name: CC BY 4.0
     link: https://creativecommons.org/licenses/by/4.0/
 
@@ -76,10 +76,10 @@ post:
 # See: <http://strftime.net/>, <https://day.js.org/docs/en/display/format>
 df:
   post:
-    strftime: "%Y/%m/%d"
-    dayjs: "YYYY/MM/DD"
+    strftime: "%Y.%m.%d"
+    dayjs: "YYYY.MM.DD"
 
 # categories page
 categories:
   category_measure: 카테고리
-  post_measure: 포스트
+  post_measure: 편

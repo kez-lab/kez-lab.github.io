@@ -7,17 +7,17 @@
   --main-border-color: rgb(44 45 45);
 
   /* Common color */
-  --text-color: #c0c3c8;
-  --text-muted-color: #9ca3af;
-  --text-muted-highlight-color: #aeaeae;
+  --text-color: #c7cbd1;
+  --text-muted-color: #a3aab6;
+  --text-muted-highlight-color: #b8bec8;
   --heading-color: #eceef2;
-  --label-color: #a7a7a7;
+  --label-color: #adb3bd;
   --blockquote-border-color: rgb(66 66 66);
-  --blockquote-text-color: #868686;
+  --blockquote-text-color: #9ca3af;
   --link-color: rgb(138 180 248);
   --link-underline-color: rgb(82 108 150);
   --button-bg: #1e1e1e;
-  --btn-border-color: #2e2f31;
+  --btn-border-color: #36383c;
   --btn-backtotop-color: var(--text-color);
   --btn-backtotop-border-color: #212122;
   --card-header-bg: #292929;
@@ -32,23 +32,23 @@
   );
 
   /* Sidebar */
-  --site-title-color: #717070;
-  --site-subtitle-color: #868686;
+  --site-title-color: #9da4b0;
+  --site-subtitle-color: #9da4b0;
   --sidebar-bg: #1e1e1e;
-  --sidebar-border-color: #292929;
-  --sidebar-muted-color: #868686;
+  --sidebar-border-color: #2c2d30;
+  --sidebar-muted-color: #9da4b0;
   --sidebar-active-color: rgb(255 255 255 / 95%);
-  --sidebar-hover-bg: #262626;
-  --sidebar-btn-bg: #232328;
-  --sidebar-btn-color: #787878;
+  --sidebar-hover-bg: #27282c;
+  --sidebar-btn-bg: #24252a;
+  --sidebar-btn-color: #9da4b0;
   --avatar-border-color: rgb(206 206 206 / 90%);
 
   /* Topbar */
   --topbar-bg: rgb(27 27 30 / 64%);
   --topbar-text-color: var(--text-color);
-  --search-border-color: rgb(55 55 55);
-  --search-icon-color: rgb(100 102 105);
-  --input-focus-border-color: rgb(112 114 115);
+  --search-border-color: rgb(68 70 75);
+  --search-icon-color: #9da4b0;
+  --input-focus-border-color: rgb(130 134 142);
 
   /* Home page */
   --post-list-text-color: rgb(175 176 177);
@@ -111,6 +111,20 @@
   --clipboard-checked-color: #2bcc2b;
   --filepath-text-color: #cacaca;
 
+  /* Error log block colors */
+  --error-block-bg: #1b1213;
+  --error-block-header-bg: #251617;
+  --error-block-border: #4d2526;
+  --error-block-divider: #3c1f21;
+  --error-block-accent: #f87171;
+  --error-block-label: #fca5a5;
+  --error-block-text: #f0e4e4;
+  --error-block-emphasis: #fca5a5;
+  --error-block-stack: #b89e9e;
+  --error-block-badge-bg: rgb(248 113 113 / 16%);
+  --error-block-badge-border: rgb(248 113 113 / 36%);
+  --error-block-badge-text: #fecaca;
+
   .light {
     display: none;
   }
@@ -136,17 +150,6 @@
         border-bottom-color: var(--card-bg);
       }
     }
-  }
-
-  #archives li:nth-child(odd) {
-    background-image: linear-gradient(
-      to left,
-      rgb(26 26 30),
-      rgb(39 39 45),
-      rgb(39 39 45),
-      rgb(39 39 45),
-      rgb(26 26 30)
-    );
   }
 
   /* stylelint-disable-next-line selector-id-pattern */

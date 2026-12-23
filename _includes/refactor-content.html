@@ -223,7 +223,14 @@
       {% else %}
         {% assign _lang = _left | split: 'language-' | last | split: ' ' | first %}
         {% capture _label_text %}{% include language-alias.html language=_lang %}{% endcapture %}
-        {% assign _label_icon = 'fas fa-code fa-fw small' %}
+        {% case _lang %}
+          {% when 'error', 'stderr', 'logcat' %}
+            {% assign _label_icon = 'fas fa-circle-exclamation fa-fw' %}
+          {% when 'log', 'console', 'terminal' %}
+            {% assign _label_icon = 'fas fa-terminal fa-fw small' %}
+          {% else %}
+            {% assign _label_icon = 'fas fa-code fa-fw small' %}
+        {% endcase %}
       {% endif %}
 
       {% capture _label %}

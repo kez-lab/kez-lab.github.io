@@ -19,7 +19,7 @@ script_includes:
     <p class="eyebrow post-topic">{% include post-topic.html post=page %}</p>
     <h1 data-toc-skip>{% include post-title.html post=page heading=true %}</h1>
     {% if page.description %}
-      <p class="post-desc fw-light mb-4">{{ page.description }}</p>
+      <p class="post-desc fw-light mb-4">{{ page.description | replace: '·', '&#8288;·' }}</p>
     {% endif %}
 
     <div class="post-meta text-muted">

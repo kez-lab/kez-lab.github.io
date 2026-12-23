@@ -3,20 +3,48 @@ layout: page
 # All the Tags of posts.
 ---
 
-<div id="tags" class="d-flex flex-wrap mx-xl-2">
-  {% assign tags = '' | split: '' %}
-  {% for t in site.tags %}
-    {% assign tags = tags | push: t[0] %}
-  {% endfor %}
+{% assign featured_entries = '' | split: '' %}
+{% assign all_tags = '' | split: '' %}
 
-  {% assign sorted_tags = tags | sort_natural %}
+{% for t in site.tags %}
+  {% assign tag_name = t[0] %}
+  {% assign tag_count = t[1].size %}
+  {% assign all_tags = all_tags | push: tag_name %}
+  {% if tag_count >= 2 %}
+    {% assign padded = tag_count | plus: 10000 %}
+    {% capture entry %}{{ padded }}::{{ tag_name }}{% endcapture %}
+    {% assign featured_entries = featured_entries | push: entry %}
+  {% endif %}
+{% endfor %}
 
-  {% for t in sorted_tags %}
-    <div>
-      <a class="tag" href="{{ t | slugify | url_encode | prepend: '/tags/' | append: '/' | relative_url }}">
-        {{ t -}}
-        <span class="text-muted">{{ site.tags[t].size }}</span>
-      </a>
+{% assign featured_entries = featured_entries | sort | reverse %}
+{% assign sorted_tags = all_tags | sort_natural %}
+
+<div id="tags" class="tags-directory">
+  {% if featured_entries.size > 0 %}
+    <section class="tag-group" aria-labelledby="tags-featured">
+      <h2 id="tags-featured">주요 태그</h2>
+      <div class="tag-cloud tag-cloud-featured">
+        {% for entry in featured_entries %}
+          {% assign tag_name = entry | split: '::' | last %}
+          <a class="tag tag-featured" href="{{ tag_name | slugify | url_encode | prepend: '/tags/' | append: '/' | relative_url }}">
+            <span>{{ tag_name }}</span>
+            <span class="tag-count">{{ site.tags[tag_name].size }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="tag-group" aria-labelledby="tags-all">
+    <h2 id="tags-all">전체 태그 <span class="tag-total">{{ sorted_tags.size }}</span></h2>
+    <div class="tag-cloud">
+      {% for t in sorted_tags %}
+        <a class="tag" href="{{ t | slugify | url_encode | prepend: '/tags/' | append: '/' | relative_url }}">
+          <span>{{ t }}</span>
+          <span class="tag-count">{{ site.tags[t].size }}</span>
+        </a>
+      {% endfor %}
     </div>
-  {% endfor %}
+  </section>
 </div>

@@ -49,12 +49,11 @@ refactor: true
 
 {% if paginator.page == 1 %}
 <header class="home-intro">
-  <p class="eyebrow">Kez Lab</p>
   <h1>Android와 Kotlin<br>개발 기록</h1>
   <p>개발하며 만난 문제와 해결 과정,<br class="mobile-break"> 직접 만들어 보며 얻은 판단을 남깁니다.</p>
   <nav class="topic-nav" aria-label="주제별 글">
     {% for topic in site.data.topics %}
-      <a href="{{ '/categories/' | relative_url }}#{{ topic.id }}">{{ topic.name }} <span aria-hidden="true">↗</span></a>
+      <a href="{{ '/categories/' | relative_url }}#{{ topic.id }}">{{ topic.name }} <span aria-hidden="true">→</span></a>
     {% endfor %}
   </nav>
 </header>

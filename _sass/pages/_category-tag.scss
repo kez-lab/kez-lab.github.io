@@ -1,63 +1,69 @@
 @use '../abstracts/breakpoints' as bp;
-@use '../abstracts/mixins' as mx;
 @use '../abstracts/placeholders';
 
 .dash {
-  margin: 0 0.5rem 0.6rem 0.5rem;
-  border-bottom: 2px dotted var(--dash-color);
+  display: none;
 }
 
 #page-category,
 #page-tag {
-  ul > li {
-    line-height: 1.5rem;
-    padding: 0.6rem 0;
+  h1 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    word-break: keep-all;
 
-    /* dot */
-    &::before {
-      background: #999999;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      display: block;
-      content: '';
-      position: relative;
-      top: 0.6rem;
-      margin-right: 0.5rem;
-
-      @include bp.lt(bp.get(sm)) {
-        margin: 0 0.5rem;
-      }
+    > i {
+      font-size: 1.1rem;
     }
 
-    /* post's title */
-    > a {
-      @extend %no-bottom-border;
+    > .lead {
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+  }
 
-      font-size: 1.1rem;
+  ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 1.5rem;
 
-      @include bp.lt(bp.get(sm)) {
-        @include mx.text-ellipsis;
+    > li {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 0 !important;
+      border-bottom: 1px solid var(--btn-border-color);
+      line-height: 1.55;
+
+      > a {
+        @extend %no-bottom-border;
+
+        flex: 1;
+        min-width: 0;
+        font-size: 1.02rem;
+        color: var(--heading-color);
+        word-break: keep-all;
+        overflow-wrap: break-word;
+        transition: color 150ms ease;
+
+        &:hover {
+          color: var(--link-color);
+        }
+      }
+
+      > time {
+        flex-shrink: 0;
+        font-size: 0.8rem;
+        font-variant-numeric: tabular-nums;
       }
     }
   }
 }
 
-/* tag icon */
-#page-tag h1 > i {
-  font-size: 1.2rem;
-}
-
-#page-category h1 > i {
-  font-size: 1.25rem;
-}
-
-#page-category,
-#page-tag,
 #access-lastmod {
   a:hover {
     @extend %link-hover;
-
-    margin-bottom: -1px; /* Avoid jumping */
   }
 }

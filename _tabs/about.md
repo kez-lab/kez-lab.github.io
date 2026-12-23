@@ -22,16 +22,55 @@ Kez Lab은 개발 과정에서 실제로 마주친 문제와 해결 과정을 �
 
 ## 먼저 읽어볼 글
 
-- [ComposeEffect 기반 One-off UI Effect 처리](/posts/viewmodel-single-event/)
-- [LazyColumn의 items에 key를 잘못 설정했을 때](/posts/android-compose-lazycolumn-items-key-mistake/)
-- [Android Uri에서 colon을 처리하는 방법](/posts/android-uri/)
+<ul class="about-list">
+  <li>
+    <a href="/posts/viewmodel-single-event/">
+      <strong>ComposeEffect로 One-off Effect 다루기</strong>
+      <span>ViewModel과 Compose 사이에서 일회성 이벤트를 안전하게 처리하는 설계 비교</span>
+    </a>
+  </li>
+  <li>
+    <a href="/posts/android-compose-lazycolumn-items-key-mistake/">
+      <strong>LazyColumn의 items에 key를 잘못 설정했을 때</strong>
+      <span>리스트 상태 꼬임과 불필요한 재구성을 부르는 key 실수와 해결 방법</span>
+    </a>
+  </li>
+  <li>
+    <a href="/posts/android-uri/">
+      <strong>Android Uri에서 colon을 처리하는 방법</strong>
+      <span>Scheme 파싱 과정에서 콜론(:)이 포함된 문자열이 깨지는 원인과 우회 방법</span>
+    </a>
+  </li>
+</ul>
 
 ## 오픈소스와 실험
 
-- [Compose-DateTimePicker](https://github.com/kez-lab/Compose-DateTimePicker): Compose Multiplatform 날짜·시간 선택기
-- [Afsm](https://github.com/kez-lab/afsm): 복잡한 ViewModel 흐름을 위한 Android 상태 머신
-- [Remote-Compose](https://github.com/kez-lab/Remote-Compose): AndroidX Remote Compose와 SDUI 연구
-- [Android Custom Skills](https://github.com/kez-lab/android-custom-skills): 반복되는 Android 개발 작업을 위한 에이전트 스킬
+<ul class="about-list">
+  <li>
+    <a href="https://github.com/kez-lab/Compose-DateTimePicker" target="_blank" rel="noopener noreferrer">
+      <strong>Compose-DateTimePicker <span aria-hidden="true">↗</span></strong>
+      <span>Compose Multiplatform 날짜·시간 선택기 라이브러리</span>
+    </a>
+  </li>
+  <li>
+    <a href="https://github.com/kez-lab/afsm" target="_blank" rel="noopener noreferrer">
+      <strong>Afsm <span aria-hidden="true">↗</span></strong>
+      <span>복잡한 ViewModel 화면 흐름을 명시적 전이로 관리하는 Android 상태 머신</span>
+    </a>
+  </li>
+  <li>
+    <a href="https://github.com/kez-lab/Remote-Compose" target="_blank" rel="noopener noreferrer">
+      <strong>Remote-Compose <span aria-hidden="true">↗</span></strong>
+      <span>AndroidX Remote Compose와 Server-Driven UI(SDUI) 구현 실험</span>
+    </a>
+  </li>
+  <li>
+    <a href="https://github.com/kez-lab/android-custom-skills" target="_blank" rel="noopener noreferrer">
+      <strong>Android Custom Skills <span aria-hidden="true">↗</span></strong>
+      <span>반복되는 Android 개발·검증 워크플로를 자동화하는 에이전트 스킬 모음</span>
+    </a>
+  </li>
+</ul>
 
 ## 연락
 

@@ -3,6 +3,10 @@
 # Check for changed posts
 
 Jekyll::Hooks.register :posts, :post_init do |post|
+  if post.data['last_modified_at']
+    post.data['has_explicit_update'] = true
+    next
+  end
 
   commit_num = `git rev-list --count HEAD "#{ post.path }"`
 
@@ -10,5 +14,4 @@ Jekyll::Hooks.register :posts, :post_init do |post|
     lastmod_date = `git log -1 --pretty="%ad" --date=iso "#{ post.path }"`
     post.data['last_modified_at'] = lastmod_date
   end
-
 end

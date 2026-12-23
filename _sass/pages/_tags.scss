@@ -1,23 +1,69 @@
-@use '../abstracts/breakpoints' as bp;
+@use '../abstracts/variables' as v;
 
-.tag {
-  border-radius: 0.7em;
-  padding: 6px 8px 7px;
-  margin-right: 0.8rem;
-  line-height: 3rem;
-  letter-spacing: 0;
-  border: 1px solid var(--tag-border) !important;
-  box-shadow: 0 0 3px 0 var(--tag-shadow);
+.tags-directory {
+  .tag-group {
+    margin: 2rem 0 2.5rem;
 
-  span {
-    margin-left: 0.6em;
-    font-size: 0.7em;
-    font-family: Oswald, sans-serif;
+    > h2 {
+      margin: 0 0 1rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .tag-total {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted-color);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
   }
 }
 
-#tags {
-  @include bp.lt(bp.get(lg)) {
-    justify-content: center !important;
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--btn-border-color) !important;
+  color: var(--text-color);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  letter-spacing: 0;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+
+  &:hover {
+    border-color: var(--link-color) !important;
+    background-color: var(--sidebar-hover-bg);
+    color: var(--link-color);
+  }
+
+  .tag-count {
+    font-size: 0.8rem;
+    font-family: v.$font-family-base;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted-color);
+  }
+
+  &.tag-featured {
+    border-color: var(--tag-border) !important;
+    font-weight: 600;
+  }
+}
+
+@media (pointer: coarse) {
+  .tag {
+    min-height: 44px;
+    padding: 0.5rem 0.85rem;
   }
 }

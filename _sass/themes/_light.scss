@@ -106,6 +106,20 @@
   --code-header-icon-color: #66707a;
   --clipboard-checked-color: #43c743;
 
+  /* Error log block colors */
+  --error-block-bg: #fff8f8;
+  --error-block-header-bg: #fdf0ef;
+  --error-block-border: #efc7c5;
+  --error-block-divider: #f3d5d3;
+  --error-block-accent: #c9372c;
+  --error-block-label: #a6261d;
+  --error-block-text: #2e1d1d;
+  --error-block-emphasis: #b42318;
+  --error-block-stack: #6d4f4e;
+  --error-block-badge-bg: #fbe2e0;
+  --error-block-badge-border: #eab3ae;
+  --error-block-badge-text: #9c1f16;
+
   [class^='prompt-'] {
     --link-underline-color: rgb(219 216 216);
   }

@@ -5,7 +5,11 @@
 {% assign all_list = '' | split: '' %}
 
 {% for post in site.posts %}
-  {% assign datetime = post.last_modified_at | default: post.date %}
+  {% if post.has_explicit_update %}
+    {% assign datetime = post.last_modified_at %}
+  {% else %}
+    {% assign datetime = post.date %}
+  {% endif %}
 
   {% capture elem %}
     {{- datetime | date: "%Y%m%d%H%M%S" -}}::{{- forloop.index0 -}}

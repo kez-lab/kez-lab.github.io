@@ -27,7 +27,7 @@
   {%- assign description = description | jsonify -%}
 {%- else -%}
   {%- assign max_length = include.max_length | default: 200 -%}
-  {%- assign description = description | strip | truncate: max_length -%}
+  {%- assign description = description | strip | truncate: max_length | replace: '·', '&#8288;·' -%}
 {%- endif -%}
 
 {{- description -}}

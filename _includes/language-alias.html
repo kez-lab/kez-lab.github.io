@@ -23,12 +23,18 @@
    {{ 'C#' }}
   {% when 'erl' %}
     {{ 'Erlang' }}
+  {% when 'error', 'stderr' %}
+    {{ 'Error Log' }}
   {% when 'graphql' %}
    {{ 'GraphQL' }}
   {% when 'haskell', 'hs' %}
    {{ 'Haskell' }}
   {% when 'javascript', 'js' %}
     {{ 'JavaScript' }}
+  {% when 'log' %}
+    {{ 'Log' }}
+  {% when 'logcat' %}
+    {{ 'Logcat' }}
   {% when 'make', 'mf', 'gnumake', 'bsdmake' %}
     {{ 'Makefile' }}
   {% when 'md', 'mkd' %}

@@ -1,6 +1,2 @@
 {%- assign presentation = site.data.post_display[include.post.title] -%}
-{%- if include.heading -%}
-  {{- include.post.heading_title | default: presentation.heading | default: include.post.title | escape -}}
-{%- else -%}
-  {{- include.post.display_title | default: presentation.title | default: include.post.title | escape -}}
-{%- endif -%}
+{{- include.post.heading_title | default: presentation.heading | default: include.post.display_title | default: presentation.title | default: include.post.title | escape -}}

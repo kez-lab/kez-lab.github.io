@@ -39,9 +39,15 @@ layout: compress
           <aside aria-label="Panel" id="panel-wrapper" class="col-xl-3 ps-2 text-muted">
             {% unless page.layout == 'post' and enable_toc %}
               <div class="access">
-                {% include_cached project-links.html %}
-                {% include_cached update-list.html lang=lang %}
-                {% include_cached trending-tags.html lang=lang %}
+                {% unless page.url == '/about/' %}
+                  {% include_cached project-links.html %}
+                {% endunless %}
+                {% unless page.layout == 'home' %}
+                  {% include_cached update-list.html lang=lang %}
+                {% endunless %}
+                {% unless page.url == '/tags/' %}
+                  {% include_cached trending-tags.html lang=lang %}
+                {% endunless %}
               </div>
             {% endunless %}
 
