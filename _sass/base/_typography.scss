@@ -55,32 +55,52 @@ img {
 }
 
 blockquote {
-  border-left: 0.125rem solid var(--blockquote-border-color);
-  padding-left: 1rem;
+  border: 1px solid var(--btn-border-color);
+  border-left: 3px solid var(--blockquote-border-color);
+  border-radius: v.$radius-sm;
+  background-color: var(--surface-subtle);
+  padding: 0.9rem 1.15rem;
   color: var(--blockquote-text-color);
-  margin-top: 0.5rem;
+  margin-top: 1rem;
+  margin-bottom: 1.5rem;
 
   > p:last-child {
     margin-bottom: 0;
   }
 
   &[class^='prompt-'] {
-    border-left: 0;
+    border: 1px solid var(--btn-border-color);
+    border-left-width: 3px;
     position: relative;
-    padding: 1rem 1rem 1rem 3rem;
+    padding: 0.95rem 1.15rem 0.95rem 2.85rem;
     color: var(--prompt-text-color);
-
-    @extend %rounded;
+    border-radius: v.$radius-sm;
 
     &::before {
       text-align: center;
-      width: 3rem;
+      width: 2.5rem;
       position: absolute;
-      left: 0.25rem;
-      margin-top: 0.4rem;
+      left: 0.2rem;
+      margin-top: 0.25rem;
       text-rendering: auto;
       -webkit-font-smoothing: antialiased;
     }
+  }
+
+  &.prompt-tip {
+    border-left-color: var(--prompt-tip-icon-color);
+  }
+
+  &.prompt-info {
+    border-left-color: var(--prompt-info-icon-color);
+  }
+
+  &.prompt-warning {
+    border-left-color: var(--prompt-warning-icon-color);
+  }
+
+  &.prompt-danger {
+    border-left-color: var(--prompt-danger-icon-color);
   }
 
   @include mx.prompt('tip', '\f0eb', $fa-style: 'regular');
@@ -90,7 +110,7 @@ blockquote {
 }
 
 kbd {
-  font-family: v.$font-family-base;
+  font-family: v.$font-family-mono;
   display: inline-block;
   vertical-align: middle;
   line-height: 1.3rem;

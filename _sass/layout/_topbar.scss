@@ -1,88 +1,249 @@
 @use '../abstracts/variables' as v;
-@use '../abstracts/mixins' as mx;
-@use '../abstracts/breakpoints' as bp;
-@use '../abstracts/placeholders';
 
 #topbar-wrapper {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
   height: v.$topbar-height;
-  background-color: var(--topbar-bg);
+  background-color: var(--header-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--header-border);
+}
 
-  @include bp.lt(bp.get(lg)) {
-    @include mx.slide(top 0.2s ease);
+#topbar.site-header-inner {
+  max-width: v.$main-content-max-width;
+  height: 100%;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2.25rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
 
-    left: 0;
+.site-header-left {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  min-width: 0;
+}
+
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--heading-color);
+  text-decoration: none;
+  flex-shrink: 0;
+
+  &:hover {
+    color: var(--heading-color);
+    text-decoration: none;
   }
 }
 
-#topbar {
-  @extend %btn-color;
-
-  #breadcrumb {
-    font-size: 1rem;
-    color: var(--text-muted-color);
-    padding-left: 0.5rem;
-
-    a:hover {
-      @extend %link-hover;
-    }
-
-    span {
-      &:not(:last-child) {
-        &::after {
-          content: '›';
-          padding: 0 0.3rem;
-        }
-      }
-    }
-
-    @include bp.lt(bp.get(lg)) {
-      display: none;
-    }
-
-    @include bp.lg {
-      flex: 1;
-      min-width: 0;
-      margin-right: 1rem;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      word-break: keep-all;
-      white-space: nowrap;
-    }
-  }
-
-  @include bp.lte(bp.get(md)) {
-    @include mx.max-w-100;
-  }
-
-  @include bp.lt(bp.get(lg)) {
-    max-width: 100%;
-  }
+.site-brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  flex-shrink: 0;
+  box-shadow: rgb(15 23 42 / 12%) 0 0 0 1px;
 }
 
-#topbar-title {
+.site-brand-name {
+  font-size: 1.0625rem;
+  font-weight: 780;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--heading-color);
+}
+
+.site-brand-tag {
   display: none;
-  font-size: 1.1rem;
-  font-weight: 600;
-  font-family: sans-serif;
-  color: var(--topbar-text-color);
-  text-align: center;
-  width: 70%;
-  word-break: keep-all;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--btn-border-color);
+  font-family: v.$font-family-mono;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted-color);
+  letter-spacing: -0.01em;
 
-  @include bp.lt(bp.get(lg)) {
-    display: block;
-  }
-
-  @include bp.lg {
-    text-align: left;
+  @media (min-width: 992px) {
+    display: inline-flex;
+    align-items: center;
   }
 }
 
-#sidebar-trigger,
-#search-trigger {
+.primary-nav {
+  display: none;
+  align-items: center;
+  gap: 0.25rem;
+
+  @media (min-width: 768px) {
+    display: flex;
+  }
+}
+
+.primary-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: v.$radius-sm;
+  font-size: 0.925rem;
+  font-weight: 550;
+  color: var(--text-muted-color);
+  text-decoration: none;
+  transition: color 150ms ease, background-color 150ms ease;
+
+  &:hover {
+    color: var(--heading-color);
+    background-color: var(--surface-subtle);
+    text-decoration: none;
+  }
+
+  &.active {
+    color: var(--heading-color);
+    font-weight: 680;
+    background-color: var(--surface-subtle);
+  }
+}
+
+.site-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.header-search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border: 1px solid transparent;
+  border-radius: v.$radius-sm;
+  background-color: transparent;
+  color: var(--text-muted-color);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+
+  @media (min-width: 640px) {
+    min-height: 2.2rem;
+    padding: 0.25rem 0.55rem 0.25rem 0.7rem;
+    border-color: var(--search-border-color);
+    background-color: var(--surface-subtle);
+    border-radius: 0.5rem;
+  }
+
+  &:hover {
+    color: var(--heading-color);
+    border-color: var(--link-color);
+    background-color: var(--sidebar-hover-bg);
+  }
+
+  i {
+    font-size: 0.85rem;
+    color: var(--search-icon-color);
+  }
+}
+
+.header-search-text {
+  display: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+
+  @media (min-width: 640px) {
+    display: inline;
+  }
+}
+
+.header-search-kbd {
+  display: none;
+  margin: 0 0 0 0.35rem;
+  padding: 0.08rem 0.38rem;
+  min-width: auto;
+  line-height: 1.25;
+  font-family: v.$font-family-mono;
+  font-size: 0.72rem;
+  font-weight: 550;
+  color: var(--text-muted-color);
+  background-color: var(--main-bg);
+  border: 1px solid var(--btn-border-color);
+  border-radius: 4px;
+  box-shadow: none;
+
+  @media (min-width: 640px) {
+    display: inline-block;
+  }
+}
+
+.header-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid transparent;
+  border-radius: v.$radius-sm;
+  background: transparent;
+  color: var(--text-muted-color);
+  font-size: 1rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 150ms ease, background-color 150ms ease;
+
+  @media (min-width: 768px) and (pointer: fine) {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  &:hover {
+    color: var(--heading-color);
+    background-color: var(--surface-subtle);
+    text-decoration: none;
+  }
+}
+
+html[data-mode='dark'] .icon-when-light {
+  display: none;
+}
+
+html[data-mode='light'] .icon-when-dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-mode='light']) .icon-when-light {
+    display: none;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-mode='dark']) .icon-when-dark {
+    display: none;
+  }
+}
+
+.header-external-link {
   display: none;
 
-  @include bp.lt(bp.get(lg)) {
-    display: block;
+  @media (min-width: 768px) {
+    display: inline-flex;
+  }
+}
+
+.mobile-menu-trigger {
+  @media (min-width: 768px) {
+    display: none;
   }
 }

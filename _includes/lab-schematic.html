@@ -1,0 +1,51 @@
+{%- case include.type -%}
+  {%- when 'afsm' -%}
+    <svg class="lab-schematic-svg" viewBox="0 0 260 88" fill="none" role="img" aria-label="Event에서 Reducer를 거쳐 State와 Command로 전이되는 상태 머신 도식">
+      <rect x="8" y="28" width="52" height="28" rx="4" stroke="var(--btn-border-color)" stroke-width="1.2" fill="var(--main-bg)"/>
+      <text x="34" y="45" text-anchor="middle" font-size="10.5" font-family="JetBrains Mono Variable, monospace" fill="var(--text-color)">State</text>
+      <path d="M60 42H88" stroke="var(--text-muted-color)" stroke-width="1.2"/>
+      <path d="M84 38.5L88.5 42L84 45.5" stroke="var(--text-muted-color)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="90" y="26" width="66" height="32" rx="5" stroke="var(--link-color)" stroke-width="1.4" fill="var(--accent-subtle)"/>
+      <text x="123" y="45" text-anchor="middle" font-size="10.5" font-weight="600" font-family="JetBrains Mono Variable, monospace" fill="var(--link-color)">Reducer</text>
+      <text x="123" y="13" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono Variable, monospace" fill="var(--text-muted-color)">Event</text>
+      <path d="M123 16V25" stroke="var(--link-color)" stroke-width="1.2"/>
+      <path d="M120 22L123 25.5L126 22" stroke="var(--link-color)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M156 42H184" stroke="var(--text-muted-color)" stroke-width="1.2"/>
+      <path d="M180 38.5L184.5 42L180 45.5" stroke="var(--text-muted-color)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="186" y="28" width="66" height="28" rx="4" stroke="var(--btn-border-color)" stroke-width="1.2" fill="var(--main-bg)"/>
+      <text x="219" y="45" text-anchor="middle" font-size="10" font-family="JetBrains Mono Variable, monospace" fill="var(--heading-color)">New State</text>
+      <path d="M123 58V70" stroke="var(--text-muted-color)" stroke-width="1.2" stroke-dasharray="2.5 2"/>
+      <text x="123" y="82" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono Variable, monospace" fill="var(--text-muted-color)">Command (Side Effect)</text>
+    </svg>
+  {%- when 'remote-compose' -%}
+    <svg class="lab-schematic-svg" viewBox="0 0 260 88" fill="none" role="img" aria-label="Ktor Server에서 ByteArray 문서를 생성해 Android Player로 렌더링하는 흐름 도식">
+      <rect x="8" y="28" width="64" height="30" rx="4" stroke="var(--btn-border-color)" stroke-width="1.2" fill="var(--main-bg)"/>
+      <text x="40" y="46" text-anchor="middle" font-size="10" font-family="JetBrains Mono Variable, monospace" fill="var(--text-color)">Ktor DSL</text>
+      <path d="M72 43H94" stroke="var(--link-color)" stroke-width="1.2"/>
+      <path d="M90 39.5L94.5 43L90 46.5" stroke="var(--link-color)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="96" y="26" width="68" height="34" rx="5" stroke="var(--link-color)" stroke-width="1.4" fill="var(--accent-subtle)"/>
+      <text x="130" y="41" text-anchor="middle" font-size="9.5" font-weight="600" font-family="JetBrains Mono Variable, monospace" fill="var(--link-color)">ByteArray</text>
+      <text x="130" y="53" text-anchor="middle" font-size="8.5" font-family="JetBrains Mono Variable, monospace" fill="var(--text-muted-color)">UI Document</text>
+      <path d="M164 43H186" stroke="var(--link-color)" stroke-width="1.2"/>
+      <path d="M182 39.5L186.5 43L182 46.5" stroke="var(--link-color)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="188" y="28" width="64" height="30" rx="4" stroke="var(--btn-border-color)" stroke-width="1.2" fill="var(--main-bg)"/>
+      <text x="220" y="46" text-anchor="middle" font-size="10" font-family="JetBrains Mono Variable, monospace" fill="var(--heading-color)">Player</text>
+      <path d="M220 58V72H40V60" stroke="var(--text-muted-color)" stroke-width="1.1" stroke-dasharray="2.5 2"/>
+      <text x="130" y="83" text-anchor="middle" font-size="9" font-family="JetBrains Mono Variable, monospace" fill="var(--text-muted-color)">hostAction ⇄ native bridge</text>
+    </svg>
+  {%- when 'ondevice' -%}
+    <svg class="lab-schematic-svg" viewBox="0 0 260 88" fill="none" role="img" aria-label="Dataset에서 LoRA 미세조정을 거쳐 Android 오프라인 추론으로 이어지는 파이프라인 도식">
+      <rect x="8" y="28" width="62" height="30" rx="4" stroke="var(--btn-border-color)" stroke-width="1.2" fill="var(--main-bg)"/>
+      <text x="39" y="46" text-anchor="middle" font-size="10" font-family="JetBrains Mono Variable, monospace" fill="var(--text-color)">Dataset</text>
+      <path d="M70 43H94" stroke="var(--text-muted-color)" stroke-width="1.2"/>
+      <path d="M90 39.5L94.5 43L90 46.5" stroke="var(--text-muted-color)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="96" y="26" width="68" height="34" rx="5" stroke="var(--link-color)" stroke-width="1.4" fill="var(--accent-subtle)"/>
+      <text x="130" y="41" text-anchor="middle" font-size="10" font-weight="600" font-family="JetBrains Mono Variable, monospace" fill="var(--link-color)">LoRA</text>
+      <text x="130" y="53" text-anchor="middle" font-size="8.5" font-family="JetBrains Mono Variable, monospace" fill="var(--text-muted-color)">Fine-Tune</text>
+      <path d="M164 43H186" stroke="var(--text-muted-color)" stroke-width="1.2"/>
+      <path d="M182 39.5L186.5 43L182 46.5" stroke="var(--text-muted-color)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="188" y="28" width="64" height="30" rx="4" stroke="var(--btn-border-color)" stroke-width="1.2" fill="var(--main-bg)"/>
+      <text x="220" y="46" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono Variable, monospace" fill="var(--heading-color)">MediaPipe</text>
+      <text x="130" y="79" text-anchor="middle" font-size="9" font-family="JetBrains Mono Variable, monospace" fill="var(--text-muted-color)">Offline Korean Quiz Inference</text>
+    </svg>
+{%- endcase -%}

@@ -1,49 +1,27 @@
-<!-- The Footer -->
+<!-- Editorial Lab Site Footer -->
 
-<footer
-  aria-label="Site Info"
-  class="
-    d-flex flex-column justify-content-center text-muted
-    flex-lg-row justify-content-lg-between align-items-lg-center pb-lg-3
-  "
->
-  <p>
-    {{- '©' }}
-    <time>{{ 'now' | date: '%Y' }}</time>
+<footer aria-label="Site Info" class="editorial-footer">
+  <div class="footer-brand-col">
+    <span class="footer-copy">
+      © <time>{{ 'now' | date: '%Y' }}</time>
+      {% if site.social.links %}
+        <a href="{{ site.social.links[0] }}">{{ site.title }}</a>
+      {% else %}
+        {{ site.title }}
+      {% endif %}
+    </span>
+    <span class="footer-sep" aria-hidden="true">·</span>
+    <span class="footer-license">CC BY 4.0</span>
+  </div>
 
-    {% if site.social.links %}
-      <a href="{{ site.social.links[0] }}">{{ site.social.name }}</a>.
-    {% else %}
-      <em class="fst-normal">{{ site.social.name }}</em>.
+  <nav class="footer-links" aria-label="하단 링크">
+    <a href="{{ '/about/' | relative_url }}">소개</a>
+    <a href="{{ '/archives/' | relative_url }}">전체 글</a>
+    <a href="{{ '/tags/' | relative_url }}">태그</a>
+    <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
+    <a href="{{ '/llms.txt' | relative_url }}">llms.txt</a>
+    {% if site.github.username %}
+      <a href="https://github.com/{{ site.github.username }}" target="_blank" rel="noopener noreferrer">GitHub</a>
     {% endif %}
-
-    {% if site.data.locales[include.lang].copyright.brief %}
-      <span
-        data-bs-toggle="tooltip"
-        data-bs-placement="top"
-        title="{{ site.data.locales[include.lang].copyright.verbose }}"
-      >
-        {{- site.data.locales[include.lang].copyright.brief -}}
-      </span>
-    {% endif %}
-  </p>
-
-  <p>
-    {%- capture _platform -%}
-      <a href="https://jekyllrb.com" target="_blank" rel="noopener">Jekyll</a>
-    {%- endcapture -%}
-
-    {%- capture _theme -%}
-      <a
-        data-bs-toggle="tooltip"
-        data-bs-placement="top"
-        title="v{{ theme.version }}"
-        href="https://github.com/cotes2020/jekyll-theme-chirpy"
-        target="_blank"
-        rel="noopener"
-      >Chirpy</a>
-    {%- endcapture -%}
-
-    {{ site.data.locales[include.lang].meta | replace: ':PLATFORM', _platform | replace: ':THEME', _theme }}
-  </p>
+  </nav>
 </footer>

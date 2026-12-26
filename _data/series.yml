@@ -1,0 +1,58 @@
+# Multi-part technical series definitions
+
+- id: agentic-android
+  title: "AI 에이전트 기반 Android 개발·테스트 자동화"
+  description: "Android CLI부터 apksim 멀티 인스턴스 병렬 실행, 앱 내부 MCP 서버 연동까지 이어지는 실험 연작"
+  posts:
+    - /posts/android-cli-agent-workflow/
+    - /posts/android-apksim-multi-instance-benchmark/
+    - /posts/android-inapp-mcp-server-agent-testing/
+
+- id: viewmodel-events
+  title: "ViewModel 단발(One-off) 이벤트 설계 연작"
+  description: "SingleLiveEvent의 한계부터 ComposeEffect 추상화, Channel·UI 상태 비교까지"
+  posts:
+    - /posts/compose-singleliveevent-observe/
+    - /posts/viewmodel-single-event/
+    - /posts/viewmodel-one-off-events-channel-state/
+
+- id: sdui-compose
+  title: "Server-Driven UI와 Compose 렌더링 계약"
+  description: "Remote Compose 바이너리 재생 실험과 AI-네이티브 렌더러 사이의 UI 데이터 프로토콜 설계"
+  posts:
+    - /posts/remote-compose-server-driven-ui-poc/
+    - /posts/compose-ui-data-protocol-renderer/
+
+- id: ai-architecture
+  title: "AI 시대의 Android 코드 구조와 컨텍스트"
+  description: "컴파일러가 검증하는 구조화와 컨텍스트 손실 비용(Rework Tax)을 줄이는 설계 기준"
+  posts:
+    - /posts/why-code-structure-matters-in-the-ai-era/
+    - /posts/rework-tax-ai-context-loss/
+
+- id: webview-compose
+  title: "Android WebView 브릿지와 Navigation 상태 유지"
+  description: "WebMessageListener 통신 개선과 Jetpack WebContent를 통한 세션 보존"
+  posts:
+    - /posts/webview-message-listener/
+    - /posts/compose-navigation-webview-webcontent/
+
+- id: kotlin-in-action-2
+  title: "Kotlin in Action 2판 핵심 정리"
+  description: "람다·컬렉션·타입 시스템부터 DSL·코루틴·구조화된 동시성·Flow까지 장별 심층 정리"
+  posts:
+    - /posts/kotlin-in-action-2nd-edition-chapter-5-lambda-programming/
+    - /posts/kotlin-in-action-2nd-edition-chapter-6-collections-and-sequences/
+    - /posts/kotlin-in-action-2nd-edition-chapter-7-nullable-values/
+    - /posts/kotlin-in-action-2nd-edition-chapter-8-basic-types-collections-arrays/
+    - /posts/kotlin-in-action-2nd-edition-chapter-9-operator-overloading/
+    - /posts/kotlin-in-action-2nd-edition-chapter-10-higher-order-functions/
+    - /posts/kotlin-in-action-2nd-edition-chapter-11-generics/
+    - /posts/kotlin-in-action-2nd-edition-chapter-12-annotations-and-reflection/
+    - /posts/kotlin-in-action-2nd-edition-chapter-13-dsl-building/
+    - /posts/kotlin-in-action-2nd-edition-chapter-14-coroutines-and-flow-part1/
+    - /posts/kotlin-in-action-2nd-edition-chapter-14-coroutines-and-flow-part2/
+    - /posts/kotlin-in-action-2nd-edition-chapter-15-structured-concurrency/
+    - /posts/kotlin-in-action-2nd-edition-chapter-16-flow/
+    - /posts/Kotlin-In-Action-2-17-Flow/
+    - /posts/Kotlin-In-Action-2-17-Couroutine-Error-Test/

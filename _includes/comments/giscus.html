@@ -33,8 +33,16 @@
       giscusNode.setAttribute(key, value)
     );
 
-    const $footer = document.querySelector('footer');
-    $footer.insertAdjacentElement("beforebegin", giscusNode);
+    const $footer =
+      document.querySelector('#tail-wrapper') ||
+      document.querySelector('footer[aria-label="Site Info"]');
+    if ($footer) {
+      if ($footer.id === 'tail-wrapper') {
+        $footer.appendChild(giscusNode);
+      } else {
+        $footer.insertAdjacentElement('beforebegin', giscusNode);
+      }
+    }
 
     addEventListener('message', (event) => {
       if (event.source === window && event.data && event.data.id === Theme.ID) {
@@ -46,9 +54,10 @@
           }
         };
 
-        const giscus =
-          document.getElementsByClassName('giscus-frame')[0].contentWindow;
-        giscus.postMessage({ giscus: message }, 'https://giscus.app');
+        const frame = document.getElementsByClassName('giscus-frame')[0];
+        if (frame && frame.contentWindow) {
+          frame.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
       }
     });
   })();

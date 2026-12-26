@@ -1,77 +1,105 @@
-<!-- The Top Bar -->
+<!-- Editorial Lab Slim Top Navigation Bar -->
 
-<header id="topbar-wrapper" class="flex-shrink-0" aria-label="Top Bar">
-  <div
-    id="topbar"
-    class="d-flex align-items-center justify-content-between px-lg-3 h-100"
-  >
-    <nav id="breadcrumb" aria-label="Breadcrumb">
-      {% assign paths = page.url | split: '/' %}
+<header id="topbar-wrapper" class="site-header" aria-label="상단 내비게이션">
+  <div id="topbar" class="site-header-inner">
+    <div class="site-header-left">
+      <a class="site-brand" href="{{ '/' | relative_url }}">
+        {%- if site.avatar != empty and site.avatar -%}
+          {%- capture avatar_url -%}
+            {% include media-url.html src=site.avatar %}
+          {%- endcapture -%}
+          <img
+            class="site-brand-mark"
+            src="{{- avatar_url -}}"
+            width="28"
+            height="28"
+            alt=""
+            onerror="this.style.display='none'"
+          >
+        {%- endif -%}
+        <span class="site-brand-name">{{ site.title }}</span>
+        <span class="site-brand-tag">Android · Kotlin</span>
+      </a>
 
-      {% if paths.size == 0 or page.layout == 'home' %}
-        <!-- index page -->
-        <span>{{ site.data.locales[include.lang].tabs.home | capitalize }}</span>
+      <nav class="primary-nav" aria-label="주요 메뉴">
+        <a
+          href="{{ '/' | relative_url }}"
+          class="primary-nav-link{% if page.layout == 'home' %} active{% endif %}"
+          {% if page.layout == 'home' %}aria-current="page"{% endif %}
+        >
+          {{- site.data.locales[include.lang].tabs.home -}}
+        </a>
 
-      {% else %}
-        {% for item in paths %}
-          {% if forloop.first %}
-            <span>
-              <a href="{{ '/' | relative_url }}">
-                {{- site.data.locales[include.lang].tabs.home | capitalize -}}
-              </a>
-            </span>
-
-          {% elsif forloop.last %}
-            {% if page.collection == 'tabs' %}
-              <span>{{ site.data.locales[include.lang].tabs[item] | default: page.title }}</span>
-            {% else %}
-              <span>{% include post-title.html post=page %}</span>
+        {% for tab in site.tabs %}
+          {% unless tab.nav_hidden %}
+            {% capture tab_name %}{{ tab.url | split: '/' }}{% endcapture %}
+            {% assign is_tab_active = false %}
+            {% if tab.url == page.url %}
+              {% assign is_tab_active = true %}
+            {% elsif tab.url == '/categories/' and page.layout == 'category' %}
+              {% assign is_tab_active = true %}
+            {% elsif tab.url == '/tags/' and page.layout == 'tag' %}
+              {% assign is_tab_active = true %}
             {% endif %}
-
-          {% elsif page.layout == 'category' or page.layout == 'tag' %}
-            <span>
-              <a href="{{ item | append: '/' | relative_url }}">
-                {{- site.data.locales[include.lang].tabs[item] | default: page.title -}}
-              </a>
-            </span>
-          {% endif %}
+            <a
+              href="{{ tab.url | relative_url }}"
+              class="primary-nav-link{% if is_tab_active %} active{% endif %}"
+              {% if tab.url == page.url %}aria-current="page"{% endif %}
+            >
+              {{- site.data.locales[include.lang].tabs.[tab_name] | default: tab.title -}}
+            </a>
+          {% endunless %}
         {% endfor %}
-      {% endif %}
-    </nav>
-    <!-- endof #breadcrumb -->
-
-    <button type="button" id="sidebar-trigger" class="btn btn-link" aria-label="메뉴 열기">
-      <i class="fas fa-bars fa-fw"></i>
-    </button>
-
-    <div id="topbar-title">
-      {% if page.layout == 'home' %}
-        {{- site.data.locales[include.lang].title | default: site.title -}}
-      {% elsif page.collection == 'tabs' or page.layout == 'page' %}
-        {%- capture tab_key -%}{{ page.url | split: '/' }}{%- endcapture -%}
-        {{- site.data.locales[include.lang].tabs[tab_key] | default: page.title -}}
-      {% else %}
-        {{- site.data.locales[include.lang].layout[page.layout] | default: page.layout | capitalize -}}
-      {% endif %}
+      </nav>
     </div>
 
-    <button type="button" id="search-trigger" class="btn btn-link" aria-label="검색 열기">
-      <i class="fas fa-search fa-fw"></i>
-    </button>
-
-    <search id="search" class="align-items-center ms-3 ms-lg-0">
-      <i class="fas fa-search fa-fw"></i>
-      <input
-        class="form-control"
-        id="search-input"
-        type="search"
-        aria-label="글 검색"
-        autocomplete="off"
-        placeholder="{{ site.data.locales[include.lang].search.hint | capitalize }}..."
+    <div class="site-header-actions">
+      <button
+        type="button"
+        id="search-trigger"
+        class="header-search-btn"
+        aria-label="글 검색 열기"
+        aria-haspopup="dialog"
+        aria-controls="search-modal"
       >
-    </search>
-    <button type="button" class="btn btn-link text-decoration-none" id="search-cancel">
-      {{- site.data.locales[include.lang].search.cancel -}}
-    </button>
+        <i class="fas fa-search fa-fw" aria-hidden="true"></i>
+        <span class="header-search-text">검색</span>
+        <kbd class="header-search-kbd" aria-hidden="true">⌘K</kbd>
+      </button>
+
+      {% unless site.theme_mode %}
+        <button
+          type="button"
+          class="header-icon-btn"
+          id="mode-toggle"
+          data-mode-toggle
+          aria-label="테마 전환"
+        >
+          <i class="fas fa-moon icon-when-light" aria-hidden="true"></i>
+          <i class="fas fa-sun icon-when-dark" aria-hidden="true"></i>
+        </button>
+      {% endunless %}
+
+      {% if site.github.username %}
+        <a
+          class="header-icon-btn header-external-link"
+          href="https://github.com/{{ site.github.username }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub (@{{ site.github.username }})"
+        >
+          <i class="fab fa-github" aria-hidden="true"></i>
+        </a>
+      {% endif %}
+
+      <button
+        type="button"
+        id="sidebar-trigger"
+        class="header-icon-btn mobile-menu-trigger"
+        aria-label="메뉴 열기"
+      >
+        <i class="fas fa-bars fa-fw" aria-hidden="true"></i>
+      </button>
+    </div>
   </div>
 </header>

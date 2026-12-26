@@ -1,8 +1,14 @@
 @use '../abstracts/variables' as v;
 
 .tags-directory {
+  .section-intro {
+    margin: 0.5rem 0 1.75rem;
+    color: var(--text-muted-color);
+    font-size: 0.95rem;
+  }
+
   .tag-group {
-    margin: 2rem 0 2.5rem;
+    margin: 1.75rem 0 2.25rem;
 
     > h2 {
       margin: 0 0 1rem;
@@ -12,19 +18,53 @@
       align-items: baseline;
       gap: 0.5rem;
     }
+  }
 
-    .tag-total {
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--text-muted-color);
-      font-variant-numeric: tabular-nums;
-    }
+  .tag-total {
+    font-family: v.$font-family-mono;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted-color);
+    font-variant-numeric: tabular-nums;
   }
 
   .tag-cloud {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.55rem;
+    gap: 0.5rem;
+  }
+}
+
+.all-tags-details {
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--btn-border-color);
+  border-radius: 0.65rem;
+  background-color: var(--surface-subtle);
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 2.25rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 650;
+    color: var(--heading-color);
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      color: var(--link-color);
+    }
+  }
+
+  &[open] summary {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--btn-border-color);
   }
 }
 
@@ -36,8 +76,9 @@
   padding: 0.35rem 0.75rem;
   border-radius: 999px;
   border: 1px solid var(--btn-border-color) !important;
+  background-color: var(--main-bg);
   color: var(--text-color);
-  font-size: 0.875rem;
+  font-size: 0.865rem;
   line-height: 1.3;
   letter-spacing: 0;
   transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
@@ -49,13 +90,14 @@
   }
 
   .tag-count {
-    font-size: 0.8rem;
-    font-family: v.$font-family-base;
+    font-size: 0.76rem;
+    font-family: v.$font-family-mono;
     font-variant-numeric: tabular-nums;
     color: var(--text-muted-color);
   }
 
   &.tag-featured {
+    background-color: var(--surface-subtle);
     border-color: var(--tag-border) !important;
     font-weight: 600;
   }

@@ -1,28 +1,57 @@
-<!-- Calculate the post's reading time, and display the word count in tooltip -->
+<!-- Calculate Korean + code hybrid reading time (prose chars vs code lines) -->
 
-{% assign words = include.content | strip_html | number_of_words: 'auto' %}
+{%- assign raw_segments = include.content | split: '<pre' -%}
+{%- assign prose_buffer = raw_segments | first -%}
+{%- assign code_lines_total = 0 -%}
 
-<!-- words per minute -->
+{%- for segment in raw_segments offset: 1 -%}
+  {%- assign pre_parts = segment | split: '</pre>' -%}
+  {%- assign pre_inner = pre_parts | first -%}
+  {%- unless pre_inner contains 'language-mermaid' -%}
+    {%- assign clean_code = pre_inner | replace_first: '>', ' ' | strip_html -%}
+    {%- assign code_lines = clean_code | newline_to_br | split: '<br />' | size -%}
+    {%- assign code_lines_total = code_lines_total | plus: code_lines -%}
+  {%- endunless -%}
+  {%- if pre_parts.size > 1 -%}
+    {%- assign after_pre = pre_parts | slice: 1, pre_parts.size | join: '</pre>' -%}
+    {%- assign prose_buffer = prose_buffer | append: ' ' | append: after_pre -%}
+  {%- endif -%}
+{%- endfor -%}
 
-{% assign wpm = 180 %}
-{% assign min_time = 1 %}
+{%- assign prose_clean = prose_buffer | strip_html | strip_newlines | replace: ' ', '' | replace: '	', '' -%}
+{%- assign prose_chars = prose_clean | size -%}
 
-{% assign read_time = words | divided_by: wpm %}
+{%- comment -%}
+  Korean + English identifier mixed prose: ~880 non-space chars/min (~230 Korean/English words/min).
+  Code blocks: ~45 lines/min scan rate, capped at +4 min so long listings don't distort total time.
+{%- endcomment -%}
+{%- assign prose_minutes = prose_chars | plus: 440 | divided_by: 880 -%}
+{%- assign code_minutes = code_lines_total | plus: 22 | divided_by: 45 -%}
+{%- if code_minutes > 4 -%}
+  {%- assign code_minutes = 4 -%}
+{%- endif -%}
 
-{% unless read_time > 0 %}
-  {% assign read_time = min_time %}
-{% endunless %}
+{%- assign read_time = prose_minutes | plus: code_minutes -%}
+{%- if read_time < 1 -%}
+  {%- assign read_time = 1 -%}
+{%- endif -%}
 
-{% capture read_prompt %}
+{%- assign approx_chars = prose_chars | divided_by: 100 | times: 100 -%}
+{%- if approx_chars < 100 -%}
+  {%- assign approx_chars = prose_chars -%}
+{%- endif -%}
+
+{%- capture read_prompt -%}
   {{- site.data.locales[include.lang].post.read_time.prompt -}}
-{% endcapture %}
+{%- endcapture -%}
 
-<!-- return element -->
 <span
   class="readtime"
-  data-bs-toggle="tooltip"
-  data-bs-placement="bottom"
-  title="{{ words }} {{ site.data.locales[include.lang].post.words }}"
+  {% if include.tooltip != false %}
+    data-bs-toggle="tooltip"
+    data-bs-placement="bottom"
+    title="본문 약 {{ approx_chars }}자{% if code_lines_total > 0 %} · 코드 {{ code_lines_total }}줄{% endif %}"
+  {% endif %}
 >
   <em>
     {{- read_time -}}

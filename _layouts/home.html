@@ -47,25 +47,79 @@ refactor: true
   {% endfor %}
 {% endif %}
 
+{% assign spotlight = site.data.lab_meta.spotlight %}
+{% assign spotlight_post = nil %}
+{% if paginator.page == 1 and spotlight %}
+  {% assign spotlight_post = site.posts | where: 'url', spotlight.url | first %}
+{% endif %}
+
 {% if paginator.page == 1 %}
 <header class="home-intro">
-  <h1>Android와 Kotlin<br>개발 기록</h1>
-  <p>개발하며 만난 문제와 해결 과정,<br class="mobile-break"> 직접 만들어 보며 얻은 판단을 남깁니다.</p>
-  <nav class="topic-nav" aria-label="주제별 글">
+  <h1>Android와 Kotlin 개발 기록</h1>
+  <p>실무와 실험에서 마주친 문제를 코드로 검증하고, 어떤 선택지 끝에 왜 그 구조를 택했는지 남깁니다.</p>
+  <nav class="topic-links" aria-label="주제별 글">
     {% for topic in site.data.topics %}
-      <a href="{{ '/categories/' | relative_url }}#{{ topic.id }}">{{ topic.name }} <span aria-hidden="true">→</span></a>
+      <a href="{{ '/categories/' | relative_url }}#{{ topic.id }}">{{ topic.name }}</a>
     {% endfor %}
   </nav>
 </header>
+
+{% if spotlight_post %}
+<section class="hero-spotlight" aria-labelledby="spotlight-heading">
+  <article class="spotlight-card">
+    <div class="spotlight-copy">
+      <span class="spotlight-eyebrow">{{ spotlight.eyebrow | replace: '·', '&#8288;·' }}</span>
+      <h2 id="spotlight-heading" data-toc-skip>
+        <a class="spotlight-link" href="{{ spotlight_post.url | relative_url }}">{{ spotlight.title }}</a>
+      </h2>
+      <p class="spotlight-subtitle">{{ spotlight.subtitle | replace: '·', '&#8288;·' }}</p>
+    </div>
+
+    {% if spotlight.metrics and spotlight.metrics.size > 0 %}
+      <div class="spotlight-chart" aria-label="벤치마크 실행 시간 및 메모리 비교">
+        {% for m in spotlight.metrics %}
+          <div class="bench-row{% if m.accent %} is-accent{% endif %}">
+            <span class="bench-label">{{ m.label }}</span>
+            <span class="bench-track" aria-hidden="true">
+              <span class="bench-fill" style="width: {{ m.pct }}%"></span>
+            </span>
+            <span class="bench-values">
+              <strong>{{ m.value }}</strong>
+              {% if m.secondary %}<em>{{ m.secondary }}</em>{% endif %}
+            </span>
+          </div>
+        {% endfor %}
+        {% if spotlight.footnote %}
+          <p class="spotlight-footnote">{{ spotlight.footnote | replace: '·', '&#8288;·' }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+  </article>
+</section>
 {% endif %}
+{% endif %}
+
 {% if paginator.page != 1 %}<h1 class="visually-hidden">글 목록 {{ paginator.page }}페이지</h1>{% endif %}
+
 <section id="post-list" aria-labelledby="latest-label">
-  <div class="list-heading"><h2 id="latest-label">최근 글</h2><a href="{{ '/archives/' | relative_url }}">전체 기록 <span aria-hidden="true">→</span></a></div>
+  <div class="list-heading">
+    <h2 id="latest-label">최근 글</h2>
+    <a href="{{ '/archives/' | relative_url }}">전체 기록 ({{ site.posts.size }}) <span aria-hidden="true">→</span></a>
+  </div>
   {% for post in posts %}
+    {% if spotlight_post and post.url == spotlight_post.url %}{% continue %}{% endif %}
     <article class="post-entry">
-      <div class="entry-meta"><span class="eyebrow">{% include post-topic.html post=post %}</span>{% include datetime.html date=post.date lang=lang %}{% if post.pin %}<span>고정 글</span>{% endif %}</div>
+      <div class="entry-meta">
+        <span class="entry-topic">{% include post-topic.html post=post %}</span>
+        {% if post.pin %}<span class="entry-pin">고정 글</span>{% endif %}
+        <span class="entry-meta-right">
+          {% include read-time.html content=post.content prompt=true tooltip=false lang=lang %}
+          <span class="meta-dot" aria-hidden="true">·</span>
+          {% include datetime.html date=post.date lang=lang %}
+        </span>
+      </div>
       <h2><a href="{{ post.url | relative_url }}">{% include post-title.html post=post %}</a></h2>
-      <p>{% include post-description.html max_length=140 %}</p>
+      <p>{% include post-description.html max_length=145 %}</p>
       {% if post.image %}
         {% assign entry_image = post.image.path | default: post.image %}
         <a class="entry-image" href="{{ post.url | relative_url }}" aria-label="{{ post.title | escape }}">
@@ -76,6 +130,30 @@ refactor: true
   {% endfor %}
 </section>
 <!-- #post-list -->
+
+{% if paginator.page == 1 and site.data.lab_meta.other_experiments.size > 0 %}
+<section class="other-experiments" aria-labelledby="other-exp-label">
+  <div class="list-heading">
+    <h2 id="other-exp-label">다른 실험과 설계 기록</h2>
+    <a href="{{ '/categories/' | relative_url }}">주제별 탐색 <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="experiment-strip">
+    {% for exp in site.data.lab_meta.other_experiments %}
+      {% assign exp_post = site.posts | where: 'url', exp.url | first %}
+      {% if exp_post %}
+        <a class="experiment-item" href="{{ exp_post.url | relative_url }}">
+          <div class="experiment-schematic">
+            {% include lab-schematic.html type=exp.schematic %}
+          </div>
+          <span class="experiment-tag">{{ exp.tag | replace: '·', '&#8288;·' }}</span>
+          <strong>{{ exp.title }}</strong>
+          <span>{{ exp.summary | replace: '·', '&#8288;·' }}</span>
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 
 {% if paginator.total_pages > 1 %}
   {% include post-paginator.html %}

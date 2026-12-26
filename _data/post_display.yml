@@ -128,7 +128,8 @@
   "[Android/Compose] ComposeEffect와 NavigationEffect로 One-off UI Effect 다루기": {
     "title": "ComposeEffect로 One-off Effect 다루기",
     "heading": "ComposeEffect와 NavigationEffect로 One-off UI Effect 다루기",
-    "topic": "Android · Compose"
+    "topic": "Android · Compose",
+    "description": "StateFlow 기반 단일 이벤트 패턴을 유지하면서 화면과 ViewModel에서 반복되는 소비·초기화 보일러플레이트를 줄이는 방법을 정리합니다."
   },
   "[Android] Android CLI: 에이전트 시대의 Android 개발 도구": {
     "title": "Android CLI: 에이전트 시대의 Android 개발 도구",
@@ -138,13 +139,14 @@
   "[AI/Android] AI 시대에 Android 코드 구조화가 더 중요해진 이유": {
     "title": "AI 시대에 Android 코드 구조화가 더 중요해진 이유",
     "heading": "AI 시대에 Android 코드 구조화가 더 중요해진 이유",
-    "topic": "AI · Android"
+    "topic": "AI · Android",
+    "description": "컴파일러가 규칙을 검증하는 구조에서 출발해, AI가 생성한 Android 코드를 안전하게 받아들이기 위한 상태·계약·테스트 구조를 살펴봅니다."
   },
   "[Android/Compose] Remote Compose로 Android SDUI 만들기: Ktor부터 Player까지": {
-    "title": "Remote Compose로 Android SDUI 만들기",
+    "title": "Remote Compose로 서버 주도 네이티브 UI 재생하기",
     "heading": "Remote Compose로 Android SDUI 만들기: Ktor부터 Player까지",
     "topic": "Android · Compose",
-    "description": "Ktor가 만든 UI 문서를 Android에서 재생하는 과정과 상태·이벤트 연결을 직접 만든 POC로 설명합니다."
+    "description": "Ktor 서버에서 생성한 바이너리 UI 문서를 AndroidX Player로 렌더링하고 hostAction으로 앱 기능을 연결한 POC 기록입니다."
   },
   "[AI/Software Engineering] AI 개발의 rework tax: 컨텍스트를 잃을 때마다 다시 내는 비용": {
     "title": "AI가 컨텍스트를 잃을 때마다 다시 내는 비용",
@@ -159,49 +161,57 @@
     "description": "완료된 CoroutineScope 참조와 observer 중복 등록. Compose와 LiveData를 함께 쓸 때 막혔던 원인을 살펴봅니다."
   },
   "[Android/Kotlin] Afsm을 만든 이유? ViewModel에 흩어진 화면 흐름을 상태 머신으로 관리해보자": {
-    "title": "Afsm으로 ViewModel의 화면 흐름 관리하기",
+    "title": "Afsm으로 ViewModel 화면 흐름을 상태 머신으로 관리하기",
     "heading": "Afsm을 만든 이유? ViewModel에 흩어진 화면 흐름을 상태 머신으로 관리해보자",
     "topic": "Android · Kotlin",
-    "description": "State, Event, Command로 Draft 저장 흐름을 나누고 ViewModel과 연결합니다."
+    "description": "흩어진 Boolean 플래그 대신 State, Event, Command 전이로 Draft 저장 흐름을 구조화한 배경과 구현을 공유합니다."
   },
   "[AI/Android/Compose] Compose UI를 데이터로 규격화하기: AI와 네이티브 렌더러 사이의 계약": {
     "title": "Compose UI 데이터 규격화와 네이티브 렌더러",
     "heading": "Compose UI를 데이터로 규격화하기: AI와 네이티브 렌더러 사이의 계약",
-    "topic": "AI · Compose"
+    "topic": "AI · Compose",
+    "description": "AI가 UI 코드를 직접 작성하는 대신 제한된 스키마를 생성하고, 앱은 검증된 디자인 시스템으로 렌더링하는 계약 구조를 살펴봅니다."
   },
   "[Android/Kotlin] Flow 심화: buffer, conflate, collectLatest는 무엇이 다를까": {
-    "title": "Flow buffer·conflate·collectLatest",
+    "title": "Flow buffer·conflate·collectLatest 비교",
     "heading": "Flow 심화: buffer, conflate, collectLatest는 무엇이 다를까",
-    "topic": "Android · Kotlin"
+    "topic": "Android · Kotlin",
+    "description": "생산자와 소비자의 속도 차이가 날 때 각 연산자가 코루틴 실행, 버퍼링, 이전 작업 취소 방식을 어떻게 바꾸는지 비교합니다."
   },
   "[Android/Kotlin] Plugin 패턴으로 기능 확장하기: Contract와 Registry 설계": {
     "title": "Plugin 패턴: Contract와 Registry 설계",
     "heading": "Plugin 패턴으로 기능 확장하기: Contract와 Registry 설계",
-    "topic": "Android · Kotlin"
+    "topic": "Android · Kotlin",
+    "description": "조건문 분기가 불어나는 기능을 인터페이스 계약과 등록 레지스트리로 분리해 새 구현체를 안전하게 붙이는 구조를 정리합니다."
   },
   "[AI/Android] 한국어 온디바이스 퀴즈 생성기 만들기: 데이터셋부터 Android SDK까지": {
-    "title": "한국어 온디바이스 퀴즈 생성기와 Android SDK",
+    "title": "한국어 온디바이스 퀴즈 생성기, 데이터셋부터 Android SDK까지",
     "heading": "한국어 온디바이스 퀴즈 생성기 만들기: 데이터셋부터 Android SDK까지",
-    "topic": "AI · Android"
+    "topic": "AI · Android",
+    "description": "오프라인 기기에서 동작하는 한국어 퀴즈 모델을 LoRA로 미세 조정하고 MediaPipe Android SDK에 통합한 과정을 정리합니다."
   },
   "ViewModel 단발 이벤트 처리: SingleLiveEvent, Channel, UI 상태 비교": {
-    "title": "ViewModel 단발 이벤트: Channel과 상태 비교",
+    "title": "ViewModel 단발 이벤트: Channel과 UI 상태 비교",
     "heading": "ViewModel 단발 이벤트 처리: SingleLiveEvent, Channel, UI 상태 비교",
-    "topic": "Android · Kotlin"
+    "topic": "Android · Kotlin",
+    "description": "토스트·네비게이션 같은 1회성 이벤트를 Channel로 보낼 때와 UI 상태 모델에 흡수할 때의 유실 조건과 트레이드오프를 비교합니다."
   },
   "[Android/Compose] Navigation에서 WebView 상태 유지하기 (WebContent)": {
-    "title": "Compose Navigation WebView 상태 유지",
+    "title": "Compose Navigation에서 WebView 상태 유지하기",
     "heading": "Navigation에서 WebView 상태 유지하기 (WebContent)",
-    "topic": "Android · Compose"
+    "topic": "Android · Compose",
+    "description": "Activity에 묶여 있던 WebView를 Jetpack WebContent로 옮겨 탭 전환과 백스택에서도 웹 세션을 보존하는 구조를 정리합니다."
   },
   "[Android] apksim으로 멀티 에이전트 병렬 UI 테스트 돌려보기: Android Emulator와 속도·메모리 비교": {
-    "title": "apksim 멀티 에이전트 병렬 UI 테스트 벤치마크",
+    "title": "Android UI 테스트, apksim 4대로 병렬 실행해보기",
     "heading": "apksim으로 멀티 에이전트 병렬 UI 테스트 돌려보기: Android Emulator와 속도·메모리 비교",
-    "topic": "Android · Testing"
+    "topic": "Android · Testing",
+    "description": "Apple M4 Pro에서 같은 Compose 앱 8개 플로우를 돌렸을 때 70.18초(5.23 GB)와 19.83초(1.81 GB). 실행 속도와 메모리 차이를 실측했습니다."
   },
   "[Android] 앱 안에 MCP 서버를 띄워 AI 에이전트로 자동로그인과 API 모킹 테스트하기": {
-    "title": "Android In-App MCP 서버로 AI 자동화 테스트",
+    "title": "앱 안에 MCP 서버를 띄워 자동로그인과 API 모킹 테스트하기",
     "heading": "앱 안에 MCP 서버를 띄워 AI 에이전트로 자동로그인과 API 모킹 테스트하기",
-    "topic": "Android · AI Agent"
+    "topic": "Android · AI Agent",
+    "description": "외부 UI 자동화 대신 debug APK 내부에 Ktor CIO 서버를 올려, AI 에이전트가 로그인·응답 지연·500 장애를 직접 제어한 기록입니다."
   }
 }
