@@ -29,7 +29,10 @@ tags:
 
 반대로 생각해보면 어떨까요? 에이전트가 앱 바깥에서 화면만 두드리는 대신, Android `debug` 빌드 안에 작은 MCP 서버를 띄워 자동로그인이나 API 모킹, Feature Flag 변경 같은 내부 기능을 직접 툴로 열어주는 것입니다.
 
-오늘은 Jetpack Compose 샘플 앱([android-inapp-mcp-sample](https://github.com/kez-lab/android-inapp-mcp-sample))의 `debug` 소스셋에 Ktor CIO와 공식 Kotlin MCP SDK로 In-App MCP 서버를 심고, 실제 에뮬레이터에서 에이전트로 테스트를 돌려본 과정을 설명해보겠습니다.
+오늘은 Jetpack Compose 샘플 앱의 `debug` 소스셋에 Ktor CIO와 공식 Kotlin MCP SDK로 In-App MCP 서버를 심고, 실제 에뮬레이터에서 에이전트로 테스트를 돌려본 과정을 설명해보겠습니다.
+
+> **2026-12-26 업데이트:** 이 글의 초기 PoC 실험을 바탕으로 Ktor 서버와 MCP SDK 의존성을 걷어낸 독립 라이브러리 [**kez-lab/inapp-mcp**](https://github.com/kez-lab/inapp-mcp)로 정리했습니다. 기존에 따로 관리하던 Compose 샘플 앱(`android-inapp-mcp-sample`)도 이 저장소의 [`sample-android/`](https://github.com/kez-lab/inapp-mcp/tree/main/sample-android) 모듈로 통합해 두었습니다.
+{: .prompt-info }
 
 ## 외부 UI 자동화만으로는 왜 번거로울까?
 
@@ -386,9 +389,23 @@ CDP는 웹뷰 안쪽을, In-App MCP는 네이티브 상태와 웹 브릿지를, 
 
 이미 프로젝트에 사내 디버그 메뉴가 만들어져 있다면 새로 다 짤 필요도 없습니다. 평소 손으로 제일 자주 누르던 디버그 기능 두세 개만 골라 MCP 툴로 연결해보세요. 에이전트에게 화면 수정을 맡긴 뒤 검증까지 이어지는 속도가 확 달라지는 걸 바로 느끼실 겁니다.
 
+## 이후 라이브러리로 정리하면서 바뀐 점
+
+이 글을 쓴 뒤 실제로 여러 프로젝트에 붙여보려다 보니 걸리는 지점이 몇 가지 보였습니다. 가장 큰 건 역시 의존성이었습니다. 디버그 도구 하나 넣자고 Ktor 서버와 Kotlin MCP SDK를 통째로 끌어오면 앱 본체의 코루틴이나 직렬화 버전과 부딪히기 쉽습니다. 매번 `src/debug`와 `src/release`에 브릿지 파일을 나눠 두는 작업도 은근히 번거로웠습니다.
+
+그래서 이 PoC 코드를 아예 [**kez-lab/inapp-mcp**](https://github.com/kez-lab/inapp-mcp) 라이브러리로 새로 정리했습니다. 핵심 구조가 어떻게 달라졌는지 간단히만 짚어두겠습니다.
+
+- **Ktor 서버 제거 및 무의존성 코어**: `:inapp-mcp-core`가 약 77 KB짜리 순수 `java.net.ServerSocket` 루프백 서버로 직접 동작해 디버그 빌드 의존성 충돌을 없앴습니다.
+- **Chucker 방식의 `*-no-op` 아티팩트와 DEX 검증**: Gradle 플러그인을 적용하면 `release` 빌드에 자동으로 `*-no-op` 아티팩트가 들어가고, CI에서 릴리스 APK DEX에 MCP 런타임 참조가 0건인지 검사합니다.
+- **네트워크와 로컬 저장소 확장**: OkHttp뿐 아니라 Retrofit 엔드포인트 자동 탐색, Ktor Client, 응답을 잠깐 붙잡아 로딩·경합 화면을 확인하는 Hold-and-Release 모킹을 붙였고, Room/SQLite·SharedPreferences·DataStore 조회와 수정도 지원합니다.
+- **인프로세스 상태 스냅샷과 롤백**: `state_snapshot`과 `state_restore`를 추가해 에이전트가 에러 시나리오를 여러 번 연속으로 테스트한 뒤에도 `adb`로 앱 데이터를 초기화하지 않고 처음 상태로 바로 되돌릴 수 있게 했습니다.
+
+이 글에서 소개한 ShopMcp Compose 샘플 앱 역시 별도 저장소 대신 [`kez-lab/inapp-mcp/sample-android`](https://github.com/kez-lab/inapp-mcp/tree/main/sample-android) 경로로 옮겨 라이브러리 기준으로 동작하도록 통합해 두었습니다.
+
 ## 참고 자료
 
-- [샘플 프로젝트 GitHub 저장소: kez-lab/android-inapp-mcp-sample](https://github.com/kez-lab/android-inapp-mcp-sample)
+- [inapp-mcp 라이브러리 GitHub 저장소: kez-lab/inapp-mcp](https://github.com/kez-lab/inapp-mcp)
+- [통합 Compose 샘플 앱 (ShopMcp): kez-lab/inapp-mcp/sample-android](https://github.com/kez-lab/inapp-mcp/tree/main/sample-android)
 - [GO Tech Blog: iOSアプリにMCPサーバーを組み込み、AIエージェントからデバッグ機能を操作する](https://techblog.goinc.jp/entry/2026/12/20/090000)
 - [Model Context Protocol: Transports (Streamable HTTP)](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
 - [Model Context Protocol: Official Kotlin SDK](https://github.com/modelcontextprotocol/kotlin-sdk)
