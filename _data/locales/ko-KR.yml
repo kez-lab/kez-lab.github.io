@@ -3,7 +3,7 @@
 # ----- Commons label -----
 
 layout:
-  post: 포스트
+  post: Kez Lab
   category: 카테고리
   tag: 태그
 
@@ -18,9 +18,9 @@ tabs:
 
 # the text displayed in the search bar & search results
 search:
-  hint: 글 제목·기술 검색
-  cancel: 취소
-  no_results: 검색 결과가 없습니다.
+  hint: 글 제목, 기술, 키워드 검색
+  cancel: 닫기
+  no_results: 일치하는 글이 없습니다. 다른 키워드로 검색해 보세요.
 
 panel:
   lastmod: 최근 글
@@ -60,7 +60,7 @@ post:
   pin_prompt: 고정 글
   read_time:
     unit: 분
-    prompt: 소요
+    prompt: 읽기
   relate_posts: 관련된 글
   share: 공유하기
   button:

@@ -1,10 +1,52 @@
-<!-- The Search results -->
+<!-- Native <dialog> Command Palette Search (⌘K / /) -->
 
-<div id="search-result-wrapper" class="d-flex justify-content-center d-none">
-  <div class="col-11 content">
-    <div id="search-hints">
-      {% include_cached trending-tags.html lang=include.lang %}
+<dialog id="search-modal" class="search-dialog" closedby="any" aria-labelledby="search-dialog-label">
+  <div class="search-dialog-panel">
+    <div class="search-dialog-header">
+      <h2 id="search-dialog-label" class="visually-hidden">글 검색</h2>
+      <search id="search" class="search-dialog-field">
+        <i class="fas fa-search fa-fw" aria-hidden="true"></i>
+        <input
+          class="search-dialog-input"
+          id="search-input"
+          type="search"
+          aria-label="글 검색"
+          autocomplete="off"
+          autofocus
+          placeholder="{{ site.data.locales[include.lang].search.hint }}..."
+        >
+      </search>
+      <button type="button" class="search-dialog-close" id="search-cancel" aria-label="검색 닫기">
+        <span>ESC</span>
+      </button>
     </div>
-    <div id="search-results" class="d-flex flex-wrap justify-content-center text-muted mt-3"></div>
+
+    <div id="search-result-wrapper" class="search-dialog-body">
+      <div id="search-hints" class="search-hints">
+        <div class="search-hint-section">
+          <p class="search-hint-heading">주제별 바로가기</p>
+          <div class="search-hint-topics">
+            {% for topic in site.data.topics %}
+              <a class="search-topic-chip" href="{{ '/categories/' | relative_url }}#{{ topic.id }}">
+                <span>{{ topic.name }}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="search-hint-section">
+          {% include_cached trending-tags.html lang=include.lang %}
+        </div>
+      </div>
+
+      <div id="search-results" class="search-results-list" role="region" aria-live="polite" aria-label="검색 결과"></div>
+    </div>
+
+    <div class="search-dialog-footer" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 이동</span>
+      <span><kbd>↵</kbd> 열기</span>
+      <span><kbd>ESC</kbd> 닫기</span>
+    </div>
   </div>
-</div>
+</dialog>

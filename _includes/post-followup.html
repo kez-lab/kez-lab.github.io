@@ -1,0 +1,41 @@
+{%- assign lab_entry = site.data.lab_meta.posts[page.url] -%}
+{%- assign updates = lab_entry.updates -%}
+{%- assign valid_followups = '' | split: '' -%}
+{%- if lab_entry.followup -%}
+  {%- for f in lab_entry.followup -%}
+    {%- assign f_post = site.posts | where: 'url', f.url | first -%}
+    {%- if f_post -%}
+      {%- assign valid_followups = valid_followups | push: f -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{% if updates.size > 0 or valid_followups.size > 0 %}
+  <section class="post-followup" aria-labelledby="followup-label">
+    <h2 id="followup-label" class="post-followup-heading">이후 이어지는 기록</h2>
+
+    {% if updates and updates.size > 0 %}
+      <ul class="post-followup-updates">
+        {% for u in updates %}
+          <li>
+            <time>{{ u.date }}</time>
+            <span>{{ u.note }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% if valid_followups.size > 0 %}
+      <ul class="post-followup-links">
+        {% for f in valid_followups %}
+          <li>
+            <a href="{{ f.url | relative_url }}">
+              <span aria-hidden="true">→</span>
+              <span>{{ f.label }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+{% endif %}

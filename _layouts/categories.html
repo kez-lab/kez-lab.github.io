@@ -5,8 +5,38 @@ layout: page
 
 {% include lang.html %}
 
-<p class="section-intro">관심 있는 기술부터 찾아보세요.</p>
-<nav class="topic-nav" aria-label="주제로 이동">{% for topic in site.data.topics %}<a href="#{{ topic.id }}">{{ topic.name }}</a>{% endfor %}</nav>
+<p class="section-intro">관심 있는 기술이나 연작 읽기 경로부터 탐색해보세요.</p>
+<nav class="topic-links" aria-label="주제로 이동">{% for topic in site.data.topics %}<a href="#{{ topic.id }}">{{ topic.name }}</a>{% endfor %}</nav>
+
+{% if site.data.series and site.data.series.size > 0 %}
+<section class="reading-paths" aria-labelledby="reading-paths-label">
+  <h2 id="reading-paths-label">추천 읽기 경로</h2>
+  <div class="reading-paths-grid">
+    {% assign shown_paths = 0 %}
+    {% for s in site.data.series %}
+      {% assign path_posts = '' | split: '' %}
+      {% for s_url in s.posts %}
+        {% assign sp = site.posts | where: 'url', s_url | first %}
+        {% if sp %}
+          {% assign path_posts = path_posts | push: sp %}
+        {% endif %}
+      {% endfor %}
+      {% if path_posts.size > 1 and shown_paths < 3 %}
+        {% assign shown_paths = shown_paths | plus: 1 %}
+        <article class="reading-path-col">
+          <h3>{{ s.title }}</h3>
+          {% if s.description %}<p>{{ s.description }}</p>{% endif %}
+          <ol>
+            {% for sp in path_posts %}
+              <li><a href="{{ sp.url | relative_url }}">{% include post-title.html post=sp %}</a></li>
+            {% endfor %}
+          </ol>
+        </article>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% for topic in site.data.topics %}
   {% assign topic_posts = '' | split: '' %}
   {% for post in site.posts %}

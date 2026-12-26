@@ -1,0 +1,121 @@
+# Curated Spotlight, Technical Schematics & Verified Lab Provenance
+# Keyed by canonical relative post URL (preserves original post titles & URLs).
+
+spotlight:
+  url: /posts/android-apksim-multi-instance-benchmark/
+  eyebrow: "대표 실험 · Benchmark"
+  title: "Android UI 테스트 8개를 70초에서 20초로 줄이기"
+  subtitle: "Apple M4 Pro · Compose 앱 8개 플로우 · Android Emulator ×1 vs apksim ×4 샤딩 실측"
+  metrics:
+    - label: "Emulator ×1"
+      value: "70.18s"
+      secondary: "5.23 GB"
+      pct: 100
+      accent: false
+    - label: "apksim ×4"
+      value: "19.83s"
+      secondary: "1.81 GB"
+      pct: 28
+      accent: true
+  footnote: "실행 시간 3.54× 단축 · 합산 메모리 65% 절감"
+
+other_experiments:
+  - url: /posts/afsm-android-state-machine/
+    schematic: "afsm"
+    tag: "Open Source · State Machine"
+    title: "Afsm: ViewModel 화면 흐름을 명시적 전이로"
+    summary: "흩어진 Boolean 상태 대신 State·Event·Command 상태 머신으로 구조화"
+  - url: /posts/remote-compose-server-driven-ui-poc/
+    schematic: "remote-compose"
+    tag: "AndroidX · SDUI POC"
+    title: "Remote Compose: Ktor부터 Android Player까지"
+    summary: "서버가 만든 바이너리 UI 문서를 AndroidX Player로 네이티브 재생"
+  - url: /posts/korean-ondevice-quiz-generator/
+    schematic: "ondevice"
+    tag: "On-Device AI · LoRA"
+    title: "한국어 온디바이스 퀴즈 생성기와 Android SDK"
+    summary: "데이터셋 구축부터 LoRA 파인튜닝, MediaPipe 오프라인 추론까지"
+
+posts:
+  /posts/android-inapp-mcp-server-agent-testing/:
+    env:
+      - "Kotlin 2.3.20"
+      - "AGP 9.0.1"
+      - "Ktor CIO 3.4.3"
+      - "MCP SDK 0.14.0"
+      - "minSdk 26"
+    repo: "https://github.com/kez-lab/android-inapp-mcp-sample"
+    repo_label: "샘플 앱 코드"
+
+  /posts/android-apksim-multi-instance-benchmark/:
+    env:
+      - "Android CLI (apksim)"
+      - "Apple M4 Pro (48GB)"
+      - "Jetpack Compose"
+      - "4-Instance Sharding"
+    followup:
+      - url: /posts/android-inapp-mcp-server-agent-testing/
+        label: "후속 실험: 앱 안에 MCP 서버를 띄워 자동로그인·API 모킹까지 자동화하기"
+
+  /posts/compose-navigation-webview-webcontent/:
+    env:
+      - "Jetpack WebContent"
+      - "Compose Navigation"
+      - "AndroidX WebKit"
+
+  /posts/viewmodel-one-off-events-channel-state/:
+    env:
+      - "Kotlin Coroutines"
+      - "Channel vs StateFlow"
+      - "Jetpack Compose"
+    followup:
+      - url: /posts/afsm-android-state-machine/
+        label: "확장 설계: 상태와 부수효과를 Afsm 상태 머신으로 통합하기"
+
+  /posts/korean-ondevice-quiz-generator/:
+    env:
+      - "On-Device LLM"
+      - "LoRA Fine-Tuning"
+      - "MediaPipe Android SDK"
+    repo: "https://github.com/kez-lab/ondevice-blog-quiz-generator"
+    repo_label: "프로젝트 저장소"
+
+  /posts/afsm-android-state-machine/:
+    env:
+      - "Kotlin"
+      - "Android ViewModel"
+      - "StateFlow"
+      - "Finite State Machine"
+    repo: "https://github.com/kez-lab/afsm"
+    repo_label: "Afsm 라이브러리"
+
+  /posts/remote-compose-server-driven-ui-poc/:
+    env:
+      - "Remote Compose 1.0.0-alpha14"
+      - "Ktor Server"
+      - "AndroidX Player"
+    repo: "https://github.com/kez-lab/Remote-Compose"
+    repo_label: "POC 저장소"
+    followup:
+      - url: /posts/compose-ui-data-protocol-renderer/
+        label: "연결 설계: AI와 네이티브 렌더러 사이의 Protocol-Driven UI 계약"
+
+  /posts/android-cli-agent-workflow/:
+    env:
+      - "Android CLI"
+      - "ADB"
+      - "Agent Skills"
+    repo: "https://github.com/kez-lab/android-custom-skills"
+    repo_label: "Custom Skills"
+    followup:
+      - url: /posts/android-apksim-multi-instance-benchmark/
+        label: "후속 실측: Android CLI apksim 4대 병렬 실행과 에뮬레이터 비교"
+      - url: /posts/android-inapp-mcp-server-agent-testing/
+        label: "후속 실험: In-App MCP 서버로 자동로그인과 API 모킹 제어"
+
+  /posts/compose-singleliveevent-observe/:
+    followup:
+      - url: /posts/viewmodel-single-event/
+        label: "다음 단계: ComposeEffect와 NavigationEffect로 보일러플레이트 줄이기"
+      - url: /posts/viewmodel-one-off-events-channel-state/
+        label: "종합 비교: SingleLiveEvent, Channel, UI 상태 트레이드오프"

@@ -1,10 +1,12 @@
 /**
  * Theme management class
  *
- * To reduce flickering during page load, this script should be loaded synchronously.
+ * Persists explicit user theme override in localStorage while respecting
+ * OS color-scheme changes when returning to the system preference.
  */
 class Theme {
-  static #modeKey = 'mode';
+  static #modeKey = 'kez-theme-mode';
+  static #legacyKey = 'mode';
   static #modeAttr = 'data-mode';
   static #darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
   static switchable = !document.documentElement.hasAttribute(this.#modeAttr);
@@ -17,30 +19,52 @@ class Theme {
     return 'light';
   }
 
-  /**
-   * @returns {string} Theme mode identifier
-   */
   static get ID() {
     return 'theme-mode';
   }
 
-  /**
-   * Gets the current visual state of the theme.
-   *
-   * @returns {string} The current visual state, either the mode if it exists,
-   *                   or the system dark mode state ('dark' or 'light').
-   */
   static get visualState() {
     if (this.#hasMode) {
       return this.#mode;
-    } else {
-      return this.#sysDark ? this.DARK : this.LIGHT;
+    }
+    return this.#sysDark ? this.DARK : this.LIGHT;
+  }
+
+  static #readStorage() {
+    try {
+      return (
+        localStorage.getItem(this.#modeKey) ||
+        sessionStorage.getItem(this.#legacyKey)
+      );
+    } catch {
+      return null;
+    }
+  }
+
+  static #writeStorage(val) {
+    try {
+      if (val === null) {
+        localStorage.removeItem(this.#modeKey);
+        sessionStorage.removeItem(this.#legacyKey);
+      } else {
+        localStorage.setItem(this.#modeKey, val);
+        sessionStorage.removeItem(this.#legacyKey);
+      }
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
+  }
+
+  static #syncMeta(scheme) {
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) {
+      meta.setAttribute('content', scheme || 'light dark');
     }
   }
 
   static get #mode() {
     return (
-      sessionStorage.getItem(this.#modeKey) ||
+      this.#readStorage() ||
       document.documentElement.getAttribute(this.#modeAttr)
     );
   }
@@ -50,19 +74,14 @@ class Theme {
   }
 
   static get #hasMode() {
-    return this.#mode !== null;
+    const m = this.#mode;
+    return m === this.DARK || m === this.LIGHT;
   }
 
   static get #sysDark() {
     return this.#darkMedia.matches;
   }
 
-  /**
-   * Maps theme modes to provided values
-   * @param {string} light Value for light mode
-   * @param {string} dark Value for dark mode
-   * @returns {Object} Mapped values
-   */
   static getThemeMapper(light, dark) {
     return {
       [this.LIGHT]: light,
@@ -70,64 +89,72 @@ class Theme {
     };
   }
 
-  /**
-   * Initializes the theme based on system preferences or stored mode
-   */
   static init() {
     if (!this.switchable) {
       return;
     }
 
     this.#darkMedia.addEventListener('change', () => {
-      const lastMode = this.#mode;
-      this.#clearMode();
+      if (!this.#readStorage()) {
+        this.#notify();
+      }
+    });
 
-      if (lastMode !== this.visualState) {
+    window.addEventListener('storage', (event) => {
+      if (event.key === this.#modeKey) {
+        const next = event.newValue;
+        if (next === this.DARK) {
+          document.documentElement.setAttribute(this.#modeAttr, this.DARK);
+          this.#syncMeta(this.DARK);
+        } else if (next === this.LIGHT) {
+          document.documentElement.setAttribute(this.#modeAttr, this.LIGHT);
+          this.#syncMeta(this.LIGHT);
+        } else {
+          document.documentElement.removeAttribute(this.#modeAttr);
+          this.#syncMeta('light dark');
+        }
         this.#notify();
       }
     });
 
     if (!this.#hasMode) {
+      this.#syncMeta('light dark');
       return;
     }
 
     if (this.#isDarkMode) {
-      this.#setDark();
+      this.#applyMode(this.DARK, false);
     } else {
-      this.#setLight();
+      this.#applyMode(this.LIGHT, false);
     }
   }
 
-  /**
-   * Flips the current theme mode
-   */
   static flip() {
-    if (this.#hasMode) {
+    const target = this.visualState === this.DARK ? this.LIGHT : this.DARK;
+    const sysMode = this.#sysDark ? this.DARK : this.LIGHT;
+
+    if (target === sysMode) {
       this.#clearMode();
     } else {
-      this.#sysDark ? this.#setLight() : this.#setDark();
+      this.#applyMode(target, true);
     }
     this.#notify();
   }
 
-  static #setDark() {
-    document.documentElement.setAttribute(this.#modeAttr, this.DARK);
-    sessionStorage.setItem(this.#modeKey, this.DARK);
-  }
-
-  static #setLight() {
-    document.documentElement.setAttribute(this.#modeAttr, this.LIGHT);
-    sessionStorage.setItem(this.#modeKey, this.LIGHT);
+  static #applyMode(mode, persist) {
+    document.documentElement.setAttribute(this.#modeAttr, mode);
+    this.#syncMeta(mode);
+    if (persist) {
+      this.#writeStorage(mode);
+    }
   }
 
   static #clearMode() {
     document.documentElement.removeAttribute(this.#modeAttr);
-    sessionStorage.removeItem(this.#modeKey);
+    this.#syncMeta('light dark');
+    this.#writeStorage(null);
   }
 
-  /**
-   * Notifies other plugins that the theme mode has changed
-   */
   static #notify() {
     window.postMessage({ id: this.ID }, '*');
   }

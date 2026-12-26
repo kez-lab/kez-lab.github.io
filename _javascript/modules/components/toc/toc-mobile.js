@@ -13,7 +13,8 @@ const CLOSING = 'closing';
 
 export class TocMobile {
   static #invisible = true;
-  static #barHeight = 16 * 3; // 3rem
+  static #headerHeight = 16 * 3.5; // 3.5rem sticky topbar
+  static #barHeight = 16 * 2.75; // 2.75rem sticky toc-bar
 
   static options = {
     tocSelector: '#toc-popup-content',
@@ -23,7 +24,7 @@ export class TocMobile {
     orderedList: false,
     scrollSmooth: false,
     collapseDepth: 4,
-    headingsOffset: this.#barHeight
+    headingsOffset: this.#headerHeight + this.#barHeight + 8
   };
 
   static initBar() {
@@ -33,7 +34,7 @@ export class TocMobile {
           $tocBar.classList.toggle('invisible', entry.isIntersecting);
         });
       },
-      { rootMargin: `-${this.#barHeight}px 0px 0px 0px` }
+      { rootMargin: `-${this.#headerHeight}px 0px 0px 0px` }
     );
 
     observer.observe($soloTrigger);

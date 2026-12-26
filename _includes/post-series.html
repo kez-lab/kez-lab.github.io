@@ -1,0 +1,60 @@
+{%- assign matched_series = nil -%}
+{%- if page.series -%}
+  {%- assign matched_series = site.data.series | where: 'id', page.series | first -%}
+{%- else -%}
+  {%- for s in site.data.series -%}
+    {%- if s.posts contains page.url -%}
+      {%- assign matched_series = s -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{%- if matched_series -%}
+  {%- assign series_items = '' | split: '' -%}
+  {%- assign current_part = 0 -%}
+  {%- for s_url in matched_series.posts -%}
+    {%- assign s_post = site.posts | where: 'url', s_url | first -%}
+    {%- if s_post -%}
+      {%- assign series_items = series_items | push: s_post -%}
+      {%- if s_post.url == page.url -%}
+        {%- assign current_part = series_items.size -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+
+  {%- if series_items.size > 1 -%}
+    <nav class="series-nav" aria-label="{{ matched_series.title }} 연작 목차">
+      <details class="series-details">
+        <summary class="series-summary">
+          <span class="series-meta-inline">
+            <span class="series-badge">연작 {{ current_part }}/{{ series_items.size }}</span>
+            <strong class="series-title">{{ matched_series.title }}</strong>
+          </span>
+          <span class="series-toggle-hint" aria-hidden="true"></span>
+        </summary>
+
+        {% if matched_series.description %}
+          <p class="series-desc">{{ matched_series.description }}</p>
+        {% endif %}
+
+        <ol class="series-list">
+          {% for item in series_items %}
+            <li class="series-item{% if item.url == page.url %} is-current{% endif %}">
+              <span class="series-index">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+              {% if item.url == page.url %}
+                <span class="series-current-title" aria-current="page">
+                  {%- include post-title.html post=item -%}
+                </span>
+              {% else %}
+                <a href="{{ item.url | relative_url }}">
+                  {%- include post-title.html post=item -%}
+                </a>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      </details>
+    </nav>
+  {%- endif -%}
+{%- endif -%}

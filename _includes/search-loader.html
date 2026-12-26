@@ -4,46 +4,89 @@
 -->
 
 {% capture result_elem %}
-  <article class="px-1 px-sm-2 px-lg-4 px-xl-0">
-    <header>
-      <span class="eyebrow">{topic}</span>
-      <h2><a href="{url}">{display_title}</a></h2>
-
-    </header>
+  <article class="search-result-item">
+    <div class="search-result-meta">
+      <span class="search-result-topic">{topic}</span>
+      <time class="search-result-date">{date}</time>
+    </div>
+    <h2><a href="{url}">{display_title}</a></h2>
     <p>{content}</p>
   </article>
 {% endcapture %}
 
-{% capture not_found %}<p class="mt-5">{{ site.data.locales[include.lang].search.no_results }}</p>{% endcapture %}
+{% capture not_found %}<p class="search-empty">{{ site.data.locales[include.lang].search.no_results }}</p>{% endcapture %}
 
 <script>
-  {% comment %} Note: dependent library will be loaded in `js-selector.html` {% endcomment %}
   document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('search-input');
+    const resultsContainer = document.getElementById('search-results');
+    if (!searchInput || !resultsContainer || typeof SimpleJekyllSearch !== 'function') {
+      return;
+    }
+
+    const decodeEntities = (str) =>
+      String(str || '')
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'");
+
+    const escapeHtml = (str) =>
+      String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+    const highlightTerms = (rawText) => {
+      const safe = escapeHtml(rawText);
+      const query = searchInput.value.trim();
+      if (!query) return safe;
+      const tokens = query
+        .split(/\s+/)
+        .filter((t) => t.length >= 2)
+        .map((t) => escapeHtml(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      if (!tokens.length) return safe;
+      const pattern = new RegExp(`(${tokens.join('|')})`, 'gi');
+      return safe.replace(pattern, '<mark class="search-hit">$1</mark>');
+    };
+
+    const scoreItem = (item, q) => {
+      if (!q) return 3;
+      const title = `${item.display_title || ''} ${item.title || ''}`.toLowerCase();
+      if (title.includes(q)) return 0;
+      const meta = `${item.topic || ''} ${item.categories || ''} ${item.tags || ''}`.toLowerCase();
+      if (meta.includes(q)) return 1;
+      return 2;
+    };
+
     SimpleJekyllSearch({
-      searchInput: document.getElementById('search-input'),
-      resultsContainer: document.getElementById('search-results'),
+      searchInput: searchInput,
+      resultsContainer: resultsContainer,
       json: '{{ '/assets/js/data/search.json' | relative_url }}',
       searchResultTemplate: '{{ result_elem | strip_newlines }}',
       noResultsText: '{{ not_found }}',
-      templateMiddleware: function(prop, value, template) {
+      limit: 15,
+      sortMiddleware: function(a, b) {
+        const q = searchInput.value.trim().toLowerCase();
+        return scoreItem(a, q) - scoreItem(b, q);
+      },
+      templateMiddleware: function(prop, value) {
+        if (prop === 'display_title' || prop === 'topic') {
+          const text = decodeEntities(value).replace(/·/g, '\u2060·');
+          return highlightTerms(text);
+        }
         if (prop === 'content') {
-          return value.length > 140 ? value.slice(0, 140) + '…' : value;
+          const raw = decodeEntities(value).trim();
+          const clipped = raw.length > 135 ? raw.slice(0, 135) + '…' : raw;
+          return highlightTerms(clipped.replace(/·/g, '\u2060·'));
         }
-        if (prop === 'categories') {
-          if (value === '') {
-            return `${value}`;
-          } else {
-            return `<div class="me-sm-4"><i class="far fa-folder fa-fw"></i>${value}</div>`;
-          }
+        if (prop === 'date') {
+          return value ? String(value).slice(0, 10).replace(/-/g, '.') : '';
         }
-
-        if (prop === 'tags') {
-          if (value === '') {
-            return `${value}`;
-          } else {
-            return `<div><i class="fa fa-tag fa-fw"></i>${value}</div>`;
-          }
-        }
+        return value;
       }
     });
   });

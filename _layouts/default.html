@@ -14,29 +14,37 @@ layout: compress
   {% capture prefer_mode %}data-mode="{{ site.theme_mode }}"{% endcapture %}
 {% endif %}
 
-<!-- `site.alt_lang` can specify a language different from the UI -->
 <html lang="{{ page.lang | default: site.alt_lang | default: site.lang }}" {{ prefer_mode }}>
   {% include head.html %}
 
   <body class="layout-{{ page.layout | default: 'default' }}">
     <a class="skip-link" href="#main-content">본문 바로가기</a>
+
+    {% include topbar.html lang=lang %}
     {% include sidebar.html lang=lang %}
 
-    <div id="main-wrapper" class="d-flex justify-content-center">
-      <div class="container d-flex flex-column px-xxl-5">
-        {% include topbar.html lang=lang %}
-
-        <div class="row flex-grow-1">
-          <main id="main-content" tabindex="-1" aria-label="본문" class="col-12 col-lg-11 col-xl-9 px-md-4">
+    <div id="main-wrapper">
+      <div class="container editorial-shell d-flex flex-column">
+        <div class="row editorial-grid flex-grow-1">
+          <main id="main-content" tabindex="-1" aria-label="본문" class="editorial-main">
             {% if layout.refactor or layout.layout == 'default' %}
               {% include refactor-content.html content=content lang=lang %}
             {% else %}
               {{ content }}
             {% endif %}
+
+            {% if layout.tail_includes %}
+              <div id="tail-wrapper" class="editorial-tail">
+                {% for _include in layout.tail_includes %}
+                  {% assign _include_path = _include | append: '.html' %}
+                  {% include {{ _include_path }} lang=lang %}
+                {% endfor %}
+              </div>
+            {% endif %}
           </main>
 
-          <!-- panel -->
-          <aside aria-label="Panel" id="panel-wrapper" class="col-xl-3 ps-2 text-muted">
+          <!-- Right context / TOC rail -->
+          <aside aria-label="보조 탐색" id="panel-wrapper" class="editorial-rail text-muted">
             {% unless page.layout == 'post' and enable_toc %}
               <div class="access">
                 {% unless page.url == '/about/' %}
@@ -45,7 +53,7 @@ layout: compress
                 {% unless page.layout == 'home' %}
                   {% include_cached update-list.html lang=lang %}
                 {% endunless %}
-                {% unless page.url == '/tags/' %}
+                {% unless page.url == '/tags/' or page.layout == 'home' %}
                   {% include_cached trending-tags.html lang=lang %}
                 {% endunless %}
               </div>
@@ -58,35 +66,25 @@ layout: compress
           </aside>
         </div>
 
-        <div class="row">
-          <!-- tail -->
-          <div id="tail-wrapper" class="col-12 col-lg-11 col-xl-9 px-md-4">
-            {% for _include in layout.tail_includes %}
-              {% assign _include_path = _include | append: '.html' %}
-              {% include {{ _include_path }} lang=lang %}
-            {% endfor %}
-
-            {% include_cached footer.html lang=lang %}
-          </div>
+        <div class="site-footer-wrap">
+          {% include_cached footer.html lang=lang %}
         </div>
-
-        {% include_cached search-results.html lang=lang %}
       </div>
 
       <aside aria-label="Scroll to Top">
         <button id="back-to-top" aria-label="맨 위로" type="button" class="btn btn-lg btn-box-shadow">
-          <i class="fas fa-angle-up"></i>
+          <i class="fas fa-angle-up" aria-hidden="true"></i>
         </button>
       </aside>
     </div>
 
     <div id="mask" class="d-none position-fixed w-100 h-100 z-1"></div>
 
+    {% include_cached search-results.html lang=lang %}
+
     {% if site.pwa.enabled %}
       {% include_cached notification.html lang=lang %}
     {% endif %}
-
-    <!-- Embedded scripts -->
 
     {% for _include in layout.script_includes %}
       {% assign _include_path = _include | append: '.html' %}

@@ -1,0 +1,47 @@
+{%- assign lab_entry = site.data.lab_meta.posts[page.url] -%}
+{%- assign env_list = page.env | default: lab_entry.env -%}
+{%- assign repo_url = page.repo | default: lab_entry.repo -%}
+{%- assign repo_label = page.repo_label | default: lab_entry.repo_label | default: '샘플 저장소' -%}
+
+{% if env_list.size > 0 or repo_url %}
+  <div class="post-provenance-bar">
+    {% if env_list and env_list.size > 0 %}
+      <div class="provenance-specs-desktop" aria-label="검증 환경">
+        <span class="provenance-label">환경</span>
+        <span class="provenance-inline-list">
+          {%- for spec in env_list -%}
+            <span>{{ spec }}</span>{% unless forloop.last %}<span class="spec-sep" aria-hidden="true">·</span>{% endunless %}
+          {%- endfor -%}
+        </span>
+      </div>
+
+      {% if env_list.size > 2 %}
+        <details class="provenance-specs-mobile">
+          <summary>
+            <span class="provenance-label">환경</span>
+            <span class="provenance-summary-preview">{{ env_list[0] }} 외 {{ env_list.size | minus: 1 }}건</span>
+          </summary>
+          <p class="provenance-mobile-expanded">{{ env_list | join: ' · ' }}</p>
+        </details>
+      {% else %}
+        <div class="provenance-specs-mobile-plain" aria-label="검증 환경">
+          <span class="provenance-label">환경</span>
+          <span class="provenance-summary-preview">{{ env_list | join: ' · ' }}</span>
+        </div>
+      {% endif %}
+    {% endif %}
+
+    {% if repo_url %}
+      <a
+        class="provenance-repo-link"
+        href="{{ repo_url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <i class="fab fa-github" aria-hidden="true"></i>
+        <span>{{ repo_label }}</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    {% endif %}
+  </div>
+{% endif %}

@@ -1,33 +1,35 @@
-/* sidebar */
+/* sidebar (mobile drawer width) */
 
-$sidebar-width: 260px !default; /* the basic width */
-$sidebar-width-large: 300px !default; /* screen width: >= 1650px */
-$sb-btn-gap: 0.8rem !default;
-$sb-btn-gap-lg: 1rem !default;
+$sidebar-width: 272px !default;
+$sidebar-width-large: 288px !default;
+$sb-btn-gap: 0.75rem !default;
+$sb-btn-gap-lg: 0.85rem !default;
 
-/* other framework sizes */
+/* framework sizes */
 
-$topbar-height: 3rem !default;
-$search-max-width: 200px !default;
+$topbar-height: 3.5rem !default; /* 56px Editorial Lab slim header */
+$search-max-width: 240px !default;
 $footer-height: 5rem !default;
-$footer-height-large: 6rem !default; /* screen width: < 850px */
-$main-content-max-width: 1250px !default;
+$footer-height-large: 6rem !default;
+$main-content-max-width: 1180px !default;
 $radius-sm: 6px !default;
 $radius-lg: 10px !default;
 $back2top-size: 2.75rem !default;
 
 /* syntax highlight */
 
-$code-font-size: 0.85rem !default;
-$code-header-height: 2.25rem !default;
+$code-font-size: 0.875rem !default;
+$code-header-height: 2.35rem !default;
 $code-dot-size: 0.75rem !default;
 $code-dot-gap: 0.5rem !default;
-$code-icon-width: 1.75rem !default;
+$code-icon-width: 1.6rem !default;
 
-/* fonts */
+/* fonts — cross-platform Pretendard Variable + JetBrains Mono Variable */
 
-$font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI',
-  'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif !default;
+$font-family-base: 'Pretendard Variable', Pretendard, -apple-system,
+  BlinkMacSystemFont, system-ui, 'Segoe UI', 'Apple SD Gothic Neo',
+  'Noto Sans KR', sans-serif !default;
 $font-family-heading: $font-family-base !default;
-$font-family-reading: -apple-system, BlinkMacSystemFont, 'Segoe UI',
-  'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif !default;
+$font-family-reading: $font-family-base !default;
+$font-family-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace,
+  SFMono-Regular, Menlo, Monaco, Consolas, 'Pretendard Variable', monospace !default;
