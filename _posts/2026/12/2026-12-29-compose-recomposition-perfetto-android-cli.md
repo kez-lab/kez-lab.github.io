@@ -26,7 +26,7 @@ Jetpack Compose로 화면을 만들다 보면 겉으로는 멀쩡하게 돌아�
 
 이럴 때 보통 Layout Inspector의 리컴포지션 숫자를 보면서 감으로 `@Immutable`을 붙이거나 `remember`를 덧대곤 했습니다. 숫자는 줄어든 것 같은데 실제로 메인 스레드 시간이 얼마나 줄었는지, 스크롤 버벅임이 정말 사라졌는지는 확인하지 못하고 넘어갈 때가 많았습니다.
 
-마침 최근 업데이트된 Android CLI(`1.1.17205650`)에 Google 공식 **`jetpack-compose-performance`** 스킬과 Perfetto 기반의 **`android profiler systemtrace`**가 함께 들어왔습니다.
+마침 최근 업데이트된 Android CLI(`1.1.17205650`)에 [Google 공식 **`jetpack-compose-performance`** 스킬](https://developer.android.com/blog/posts/jetpack-compose-performance-skill-ai-agent)과 Perfetto 기반의 [**`android profiler systemtrace`** 프로파일링 기능](https://developer.android.com/blog/posts/android-cli-skills-compose-previews-crashlytics-profiling)이 함께 들어왔습니다.
 
 실제로 얼마나 효과가 있는지 눈과 숫자로 확인해보고 싶어서, 리컴포지션이 비효율적으로 터지도록 설계한 **Study Timer** 샘플 앱을 먼저 만들었습니다. 그다음 Android CLI 스킬의 기준대로 코드를 고치고, Perfetto 시스템 트레이스로 전후 차이를 재봤습니다.
 
@@ -492,6 +492,8 @@ After에서는 이 **스크롤·확장 구간의 쟁크가 0건**으로 완전�
 
 ## 참고 자료
 
+- [Catching Jetpack Compose performance gotchas with your AI coding agent (Android Developers Blog)](https://developer.android.com/blog/posts/jetpack-compose-performance-skill-ai-agent)
+- [What's new in Android CLI and skills — profiling & 40+ skills (Android Developers Blog)](https://developer.android.com/blog/posts/android-cli-skills-compose-previews-crashlytics-profiling)
 - [Compose 성능 - Backwards Writes 피하기 (Android Developers)](https://developer.android.com/develop/ui/compose/performance/backwards-write)
 - [Strong Skipping Mode 안내 (Android Developers)](https://developer.android.com/develop/ui/compose/performance/stability/strongskipping)
 - [커스텀 Modifier와 `Modifier.Node` 구현 (Android Developers)](https://developer.android.com/develop/ui/compose/custom-modifiers)
